@@ -17,6 +17,7 @@ observability:
   - cc-stream-secret-redaction-io
   - cc-stream-ubiquiti-firewall-io
   - cc-stream-ubiquiti-firewall-splunk-io
+  - cc-stream-whenaireset-rest-io
   - cribl-ubiquiti-syslog
 none:
   - cc-edge-macos-diagnostic-reports-io
