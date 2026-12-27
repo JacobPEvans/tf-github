@@ -1206,6 +1206,39 @@ run "required_workflow_rulesets_use_default_enforcement" {
   }
 }
 
+run "jpe_cribl_uses_selected_runner_and_retained_code_scanning_targets" {
+  command = plan
+
+  variables {
+    github_owner                 = "jpe-cribl"
+    dryvist_org_extras           = false
+    adopt_existing_runner_groups = false
+    codeql_import_enabled        = false
+    automation_bypass_app_ids    = [1]
+  }
+
+  override_data {
+    target = data.github_repositories.public_for_codeql
+    values = {
+      names = ["current-public"]
+    }
+  }
+
+  assert {
+    condition = (
+      github_actions_runner_group.private["runners-public"].visibility == "selected" &&
+      !github_actions_runner_group.private["runners-public"].allows_public_repositories &&
+      length(github_organization_ruleset.code_scanning) == 1 &&
+      tolist(github_organization_ruleset.code_scanning[0].conditions[0].repository_name[0].include) == sort([
+        "cc-edge-macos-power-thermal-io",
+        "cc-edge-the-mac-pack-io",
+        "current-public",
+      ])
+    )
+    error_message = "jpe-cribl must keep the configured runner policy and retained CodeQL ruleset targets."
+  }
+}
+
 run "event_forwarder_is_independently_opted_in" {
   command = plan
 
