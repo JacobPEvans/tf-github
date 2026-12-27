@@ -21,6 +21,12 @@ locals {
     for name, repo in local.repos : name
     if can(repo.codeql_languages) && repo.visibility == "public" && !try(repo.archived, false)
   ])
+
+  # Retained names keep the branch ruleset stable after a repository leaves the live public query.
+  codeql_ruleset_repos = setunion(
+    data.github_repositories.public_for_codeql.names,
+    toset(try(local.code_scanning_config.retained_repositories, [])),
+  )
 }
 
 import {
@@ -58,10 +64,10 @@ resource "restapi_object" "codeql" {
 
 # Require CodeQL on merge targets only. Default setup scans the default branch
 # and protected branches, so these refs cover trunk and git-flow merge targets.
-# Reuse the live public-repository set above; private, archived, and forked repos
-# never receive a rule whose CodeQL analysis may not report.
+# Use public repositories and explicitly retained names; private, archived, and
+# forked live repositories never enter the set through the query.
 resource "github_organization_ruleset" "code_scanning" {
-  count = length(data.github_repositories.public_for_codeql.names) > 0 ? 1 : 0
+  count = length(local.codeql_ruleset_repos) > 0 ? 1 : 0
 
   name        = "org-code-scanning"
   target      = "branch"
@@ -74,7 +80,7 @@ resource "github_organization_ruleset" "code_scanning" {
     }
 
     repository_name {
-      include = sort(data.github_repositories.public_for_codeql.names)
+      include = sort(local.codeql_ruleset_repos)
       exclude = []
     }
   }

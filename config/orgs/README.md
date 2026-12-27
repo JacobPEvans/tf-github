@@ -18,6 +18,8 @@ with the same exemption.
 
 A `repos.yml` entry may set `codeql_languages` to pin the CodeQL default-setup languages on a public repository.
 
+`code-scanning.yml` may list `retained_repositories` that stay in the organization CodeQL ruleset after leaving the live public-repository query.
+
 A `repos` entry may set `actions_access_level` to manage the repository's GitHub Actions access level.
 
 A `repos` entry may set `pages_build_type: workflow` to publish GitHub Pages from GitHub Actions.

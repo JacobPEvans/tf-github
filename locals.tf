@@ -8,6 +8,7 @@ locals {
   org_runner_groups = {
     for group in coalesce(try(yamldecode(file("${local.org_config_dir}/runner-groups.yml")).runner_groups, null), []) : group.name => group
   }
+  code_scanning_config = try(yamldecode(file("${local.org_config_dir}/code-scanning.yml")), {})
 
   release_app_ids = [
     for variable in data.github_actions_organization_variables.org.variables : tonumber(trimspace(variable.value))
