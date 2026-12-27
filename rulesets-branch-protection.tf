@@ -163,14 +163,14 @@ resource "github_organization_ruleset" "required_signatures" {
   }
 
   dynamic "bypass_actors" {
-    for_each = concat(
+    for_each = try(local.ruleset_bypass_actors["required_signatures"], null) == null ? concat(
       [for actor_id in local.required_signatures_bypass_app_ids : {
         actor_id    = actor_id
         actor_type  = "Integration"
         bypass_mode = "always"
       }],
       local.protected_signature_bypass_actors,
-    )
+    ) : local.ruleset_bypass_actors["required_signatures"]
     content {
       actor_id    = bypass_actors.value.actor_id
       actor_type  = bypass_actors.value.actor_type
@@ -207,7 +207,10 @@ resource "github_organization_ruleset" "required_signatures_protected_branches" 
   }
 
   dynamic "bypass_actors" {
-    for_each = local.protected_signature_bypass_actors
+    for_each = [
+      for actor in try(local.ruleset_bypass_actors["required_signatures_protected_branches"], local.universal_bypass_actors) : actor
+      if !contains(local.required_signatures_bypass_app_ids, coalesce(actor.actor_id, 0))
+    ]
     content {
       actor_id    = bypass_actors.value.actor_id
       actor_type  = bypass_actors.value.actor_type

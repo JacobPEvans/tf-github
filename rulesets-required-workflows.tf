@@ -35,7 +35,7 @@ resource "github_organization_ruleset" "markdown_lint" {
   }
 
   dynamic "bypass_actors" {
-    for_each = local.universal_bypass_actors
+    for_each = try(local.ruleset_bypass_actors["markdown_lint"], local.universal_bypass_actors)
     content {
       actor_id    = bypass_actors.value.actor_id
       actor_type  = bypass_actors.value.actor_type
@@ -94,7 +94,7 @@ resource "github_organization_ruleset" "conventions" {
   }
 
   dynamic "bypass_actors" {
-    for_each = local.universal_bypass_actors
+    for_each = try(local.ruleset_bypass_actors["conventions"], local.universal_bypass_actors)
     content {
       actor_id    = bypass_actors.value.actor_id
       actor_type  = bypass_actors.value.actor_type
@@ -152,7 +152,7 @@ resource "github_organization_ruleset" "ai_review" {
   }
 
   dynamic "bypass_actors" {
-    for_each = local.universal_bypass_actors
+    for_each = try(local.ruleset_bypass_actors["ai_review"], local.universal_bypass_actors)
     content {
       actor_id    = bypass_actors.value.actor_id
       actor_type  = bypass_actors.value.actor_type

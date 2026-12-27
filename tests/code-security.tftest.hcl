@@ -178,3 +178,79 @@ run "codeql_covers_a_public_repo_that_names_its_languages" {
     error_message = "Default setup must cover the searched repos plus every public repo that names its languages."
   }
 }
+
+run "ruleset_bypass_overrides_keep_shared_and_app_actors_separate" {
+  command = plan
+
+  plan_options {
+    target = [
+      github_organization_ruleset.code_scanning,
+      github_organization_ruleset.ai_review,
+      github_organization_ruleset.markdown_lint,
+      github_organization_ruleset.conventions,
+      github_organization_ruleset.org_gitflow_base,
+      github_organization_ruleset.required_signatures,
+      github_organization_ruleset.required_signatures_protected_branches,
+      github_organization_ruleset.org_branch_write_restriction,
+      restapi_object.org_upstream_fork_protection,
+      restapi_object.org_review_gate,
+    ]
+  }
+
+  variables {
+    github_owner              = "tofu-test-fixture-bypass"
+    dryvist_org_extras        = true
+    automation_bypass_app_ids = [1]
+    codeql_import_enabled     = false
+  }
+
+  override_data {
+    target = data.github_repositories.existing
+    values = {
+      names = []
+    }
+  }
+
+  override_data {
+    target = data.github_actions_organization_variables.org
+    values = {
+      variables = [{
+        name       = "GH_ACTION_RELEASE_PLEASE_APP_ID"
+        value      = "2"
+        visibility = "all"
+        created_at = "2026-01-01T00:00:00Z"
+        updated_at = "2026-01-01T00:00:00Z"
+      }]
+    }
+  }
+
+  assert {
+    condition = (
+      length(github_organization_ruleset.code_scanning[0].bypass_actors) == 0 &&
+      length(github_organization_ruleset.org_gitflow_base.bypass_actors) == 0 &&
+      length(github_organization_ruleset.required_signatures.bypass_actors) == 0 &&
+      length(github_organization_ruleset.required_signatures_protected_branches.bypass_actors) == 0 &&
+      length(github_organization_ruleset.ai_review[0].bypass_actors) == 1 &&
+      github_organization_ruleset.ai_review[0].bypass_actors[0].actor_type == "OrganizationAdmin" &&
+      github_organization_ruleset.ai_review[0].bypass_actors[0].actor_id == null &&
+      github_organization_ruleset.ai_review[0].bypass_actors[0].bypass_mode == "pull_request" &&
+      toset([for actor in github_organization_ruleset.conventions[0].bypass_actors : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"]) == toset([for actor in local.universal_bypass_actors : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"]) &&
+      toset([for actor in github_organization_ruleset.markdown_lint[0].bypass_actors : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"]) == toset([for actor in local.universal_bypass_actors : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"])
+    )
+    error_message = "Per-ruleset overrides must support empty and administrators-only actors while unlisted rulesets keep shared bypass actors."
+  }
+
+  assert {
+    condition = (
+      length(github_organization_ruleset.org_branch_write_restriction.bypass_actors) == 1 &&
+      github_organization_ruleset.org_branch_write_restriction.bypass_actors[0].actor_id == 1 &&
+      github_organization_ruleset.org_branch_write_restriction.bypass_actors[0].actor_type == "Integration" &&
+      github_organization_ruleset.org_branch_write_restriction.bypass_actors[0].bypass_mode == "always" &&
+      can(tolist(jsondecode(restapi_object.org_upstream_fork_protection[0].data).bypass_actors)) &&
+      try(length(tolist(jsondecode(restapi_object.org_upstream_fork_protection[0].data).bypass_actors)), -1) == 0 &&
+      toset([for actor in local.app_bypass_actors.docs_publisher : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"]) == toset(["Integration:2:pull_request", "Integration:3:pull_request"]) &&
+      toset([for actor in jsondecode(restapi_object.org_review_gate.data).bypass_actors : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"]) == toset(["OrganizationAdmin:0:pull_request", "Integration:2:pull_request"])
+    )
+    error_message = "Ruleset-specific bypasses must keep their own Apps, encode empty REST actors as a list, and omit universal Apps."
+  }
+}

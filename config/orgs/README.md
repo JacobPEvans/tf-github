@@ -10,6 +10,9 @@ Shared policy values stay in `config/commit-message-pattern.txt` and
 
 Required workflow gates are enabled by `config/orgs/<github_owner>/required-workflows.yml`.
 
+`ruleset-bypass.yml` can list ruleset names under `none` to omit organization administrators and universal Apps,
+or under `admins` to keep only organization administrators from the shared list. Unlisted rulesets use the shared bypass actors.
+
 Default-branch merge restrictions use `config/orgs/<github_owner>/merge-restriction.yml` with a `repos` list
 (`~ALL` covers every repository of the owner).
 The ruleset is created only when that list is non-empty. With `exempt_release_app: true` the release App is
