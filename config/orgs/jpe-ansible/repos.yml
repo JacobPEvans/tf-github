@@ -195,6 +195,17 @@ repos:
       - model-serving
       - gpu
       - python
+  ansible-collection-media-server:
+    visibility: public
+    gitflow: false
+    family: homelab
+    description: "Ansible collection that installs and configures media servers and their companion apps"
+    topics:
+      - ansible
+      - ansible-collection
+      - media-server
+      - plex
+      - homelab
   ansible-collection-observability:
     visibility: public
     gitflow: true
@@ -249,6 +260,18 @@ repos:
       - ansible-collection
       - qdrant
       - vector-database
+      - homelab
+  ansible-collection-servarr:
+    visibility: public
+    gitflow: false
+    family: homelab
+    description: "Ansible collection that installs and configures the Servarr apps and their companion tools"
+    topics:
+      - ansible
+      - ansible-collection
+      - servarr
+      - sonarr
+      - radarr
       - homelab
   ansible-collection-storage:
     visibility: public
