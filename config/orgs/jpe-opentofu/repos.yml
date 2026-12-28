@@ -178,6 +178,15 @@ repos:
       - opentofu
       - terrakube
       - slack
+  tf-hermes:
+    visibility: private
+    gitflow: false
+    family: homelab
+    description: "OpenTofu root for the hermes group"
+    topics:
+      - homelab
+      - opentofu
+      - terrakube
   tf-smarthome:
     visibility: public
     gitflow: false
