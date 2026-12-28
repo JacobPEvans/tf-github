@@ -12,7 +12,6 @@ collection_rules:
     - ansible-collection-agent-sandbox
     - ansible-collection-ai-apps
     - ansible-collection-apps
-    - ansible-collection-audiobookshelf
     - ansible-collection-ci
     - ansible-collection-hatchet
     - ansible-collection-hermes

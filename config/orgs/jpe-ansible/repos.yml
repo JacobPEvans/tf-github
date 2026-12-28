@@ -118,7 +118,7 @@ repos:
       - collaboration
       - dashboard
   ansible-collection-audiobookshelf:
-    visibility: private
+    visibility: public
     gitflow: false
     family: homelab
     description: "Ansible collection that installs and configures the Audiobookshelf audiobook and podcast server"
