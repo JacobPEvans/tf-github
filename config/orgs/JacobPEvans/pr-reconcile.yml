@@ -19,5 +19,4 @@ owners:
   - jpe-openbao-plugin-secrets
   - jpe-opentofu
   - jpe-ai-agents
-  - jpe-cribl
   - jpe-siem-observability
