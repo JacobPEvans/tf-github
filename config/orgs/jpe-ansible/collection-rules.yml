@@ -17,8 +17,10 @@ collection_rules:
     - ansible-collection-hatchet
     - ansible-collection-hermes
     - ansible-collection-homebox
+    - ansible-collection-kometa
     - ansible-collection-llm-router
     - ansible-collection-llm-serving
     - ansible-collection-observability
     - ansible-collection-openhands
     - ansible-collection-platform
+    - ansible-collection-tautulli
