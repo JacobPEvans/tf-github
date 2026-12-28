@@ -183,6 +183,17 @@ repos:
       - ansible-collection
       - homebox
       - homelab
+  ansible-collection-kometa:
+    visibility: private
+    gitflow: false
+    family: homelab
+    description: "Ansible collection that installs and configures the Kometa collection manager for Plex"
+    topics:
+      - ansible
+      - ansible-collection
+      - kometa
+      - plex
+      - homelab
   ansible-collection-llm-router:
     visibility: public
     gitflow: true
@@ -273,6 +284,17 @@ repos:
       - storage
       - zfs
       - backup
+      - homelab
+  ansible-collection-tautulli:
+    visibility: private
+    gitflow: false
+    family: homelab
+    description: "Ansible collection that installs and configures the Tautulli monitoring app for Plex"
+    topics:
+      - ansible
+      - ansible-collection
+      - tautulli
+      - plex
       - homelab
   ansible-collection-twenty:
     visibility: public

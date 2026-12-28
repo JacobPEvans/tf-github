@@ -22,6 +22,8 @@ llm:
   - ansible-collection-llm-serving
 media:
   - ansible-collection-audiobookshelf
+  - ansible-collection-kometa
+  - ansible-collection-tautulli
 networking:
   - ansible-collection-platform
   - ansible-nautobot
