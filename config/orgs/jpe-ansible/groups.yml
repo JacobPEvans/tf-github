@@ -20,6 +20,8 @@ hermes:
 llm:
   - ansible-collection-llm-router
   - ansible-collection-llm-serving
+media:
+  - ansible-collection-audiobookshelf
 networking:
   - ansible-collection-platform
   - ansible-nautobot
