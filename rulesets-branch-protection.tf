@@ -37,7 +37,7 @@ resource "restapi_object" "org_branch_protection" {
     name          = "org-branch-protection"
     target        = "branch"
     enforcement   = var.org_branch_protection_enforcement
-    bypass_actors = local.trunk_based_config.enabled ? local.trunk_based_bypass_actors : local.protected_signature_bypass_actors
+    bypass_actors = local.trunk_based_config.enabled ? local.trunk_based_bypass_actors : local.universal_bypass_actors
     conditions = {
       ref_name = {
         include = ["~DEFAULT_BRANCH"]
@@ -131,7 +131,7 @@ resource "restapi_object" "org_branch_protection" {
 #
 # This ruleset already exists live and is adopted. Its address and import stay
 # stable; only its ref conditions change. Protected refs receive signatures
-# from required_signatures_protected_branches, without the fixer App bypass.
+# from required_signatures_protected_branches.
 # Only the existing flat-config workspace adopts this organization-specific ID.
 import {
   for_each = try(local.ruleset_imports.required_signatures, null) == null ? {} : { existing = local.ruleset_imports.required_signatures }
@@ -163,14 +163,7 @@ resource "github_organization_ruleset" "required_signatures" {
   }
 
   dynamic "bypass_actors" {
-    for_each = try(local.ruleset_bypass_actors["required_signatures"], null) == null ? concat(
-      [for actor_id in local.required_signatures_bypass_app_ids : {
-        actor_id    = actor_id
-        actor_type  = "Integration"
-        bypass_mode = "always"
-      }],
-      local.protected_signature_bypass_actors,
-    ) : local.ruleset_bypass_actors["required_signatures"]
+    for_each = try(local.ruleset_bypass_actors["required_signatures"], local.universal_bypass_actors)
     content {
       actor_id    = bypass_actors.value.actor_id
       actor_type  = bypass_actors.value.actor_type
@@ -180,9 +173,7 @@ resource "github_organization_ruleset" "required_signatures" {
 }
 
 # Required signatures on protected default branches, excluding upstream forks,
-# plus the shared main/develop protected refs. This rule is always active and
-# excludes the PR fixer App from its bypass actors even if an org's universal
-# actor list includes that App.
+# plus the shared main/develop protected refs. This rule is always active.
 resource "github_organization_ruleset" "required_signatures_protected_branches" {
   name        = "org-required-signatures-protected-branches"
   target      = "branch"
@@ -207,10 +198,7 @@ resource "github_organization_ruleset" "required_signatures_protected_branches" 
   }
 
   dynamic "bypass_actors" {
-    for_each = [
-      for actor in try(local.ruleset_bypass_actors["required_signatures_protected_branches"], local.universal_bypass_actors) : actor
-      if !contains(local.required_signatures_bypass_app_ids, coalesce(actor.actor_id, 0))
-    ]
+    for_each = try(local.ruleset_bypass_actors["required_signatures_protected_branches"], local.universal_bypass_actors)
     content {
       actor_id    = bypass_actors.value.actor_id
       actor_type  = bypass_actors.value.actor_type

@@ -6,8 +6,7 @@
 manual:
   prefixes: []
   repos: []
-# Only the claude App skips approval. Every other agent, jacobpevans-claude
-# included, never bypasses.
+# Agent Apps that may bypass the org-automerge-manual ruleset by pull request.
 agent_bypass_app_ids:
   - 1236702
 triage_merge_app_ids:

@@ -198,17 +198,10 @@ run "empty_non_dryvist_config_plans_from_live_repo_data" {
       tolist(github_organization_ruleset.required_signatures.conditions[0].ref_name[0].include) == tolist(["~ALL"]) &&
       tolist(github_organization_ruleset.required_signatures.conditions[0].ref_name[0].exclude) == tolist(["~DEFAULT_BRANCH", "refs/heads/main", "refs/heads/develop"]) &&
       alltrue([
-        for id in local.required_signatures_bypass_app_ids : length([
-          for actor in github_organization_ruleset.required_signatures.bypass_actors : actor
-          if actor.actor_id == id && actor.actor_type == "Integration" && actor.bypass_mode == "always"
-        ]) == 1
-      ]) &&
-      length([
-        for actor in github_organization_ruleset.required_signatures.bypass_actors : actor
-        if contains(local.required_signatures_bypass_app_ids, actor.actor_type == "Integration" ? actor.actor_id : 0)
-      ]) == length(local.required_signatures_bypass_app_ids)
+        for actor in github_organization_ruleset.required_signatures.bypass_actors : actor.bypass_mode != "always"
+      ])
     )
-    error_message = "The PR fixer App must keep exactly one always-mode Integration bypass on the non-protected-branch signature ruleset, which excludes default, main and develop refs."
+    error_message = "The non-protected-branch signature ruleset excludes default, main and develop refs and has no always-mode bypass actor."
   }
 
   assert {
@@ -216,35 +209,19 @@ run "empty_non_dryvist_config_plans_from_live_repo_data" {
       github_organization_ruleset.required_signatures_protected_branches.enforcement == "active" &&
       tolist(github_organization_ruleset.required_signatures_protected_branches.conditions[0].ref_name[0].include) == tolist(["~DEFAULT_BRANCH", "refs/heads/main", "refs/heads/develop"]) &&
       github_organization_ruleset.required_signatures_protected_branches.rules[0].required_signatures &&
-      toset([
-        for actor in github_organization_ruleset.required_signatures_protected_branches.bypass_actors : "${actor.actor_type == "Integration" ? actor.actor_id : 0}:${actor.actor_type}:${actor.bypass_mode}"
-        ]) == toset([
-        for actor in local.protected_signature_bypass_actors : "${actor.actor_type == "Integration" ? actor.actor_id : 0}:${actor.actor_type}:${actor.bypass_mode}"
-      ]) &&
-      toset([
-        for actor in github_organization_ruleset.org_gitflow_base.bypass_actors : "${actor.actor_type == "Integration" ? actor.actor_id : 0}:${actor.actor_type}:${actor.bypass_mode}"
-        ]) == toset([
-        for actor in local.protected_signature_bypass_actors : "${actor.actor_type == "Integration" ? actor.actor_id : 0}:${actor.actor_type}:${actor.bypass_mode}"
-      ]) &&
-      toset([
-        for actor in jsondecode(restapi_object.org_branch_protection.data).bypass_actors : "${actor.actor_type == "Integration" ? actor.actor_id : 0}:${actor.actor_type}:${actor.bypass_mode}"
-        ]) == toset([
-        for actor in local.protected_signature_bypass_actors : "${actor.actor_type == "Integration" ? actor.actor_id : 0}:${actor.actor_type}:${actor.bypass_mode}"
-      ]) &&
-      length([
-        for actor in github_organization_ruleset.required_signatures_protected_branches.bypass_actors : actor
-        if contains(local.required_signatures_bypass_app_ids, actor.actor_type == "Integration" ? actor.actor_id : 0)
-      ]) == 0 &&
-      length([
-        for actor in github_organization_ruleset.org_gitflow_base.bypass_actors : actor
-        if contains(local.required_signatures_bypass_app_ids, actor.actor_type == "Integration" ? actor.actor_id : 0)
-      ]) == 0 &&
-      length([
-        for actor in jsondecode(restapi_object.org_branch_protection.data).bypass_actors : actor
-        if contains(local.required_signatures_bypass_app_ids, actor.actor_type == "Integration" ? actor.actor_id : 0)
-      ]) == 0
+      alltrue([
+        for actors in [
+          github_organization_ruleset.required_signatures_protected_branches.bypass_actors,
+          github_organization_ruleset.org_gitflow_base.bypass_actors,
+          jsondecode(restapi_object.org_branch_protection.data).bypass_actors,
+        ] :
+        sort([for actor in actors : "${actor.actor_type == "Integration" ? actor.actor_id : 0}:${actor.actor_type}:${actor.bypass_mode}"]) == sort(concat(
+          ["0:OrganizationAdmin:pull_request"],
+          [for id in local.rulesets_defaults.universal_bypass_app_ids : "${id}:Integration:pull_request"],
+        ))
+      ])
     )
-    error_message = "Protected default, main and develop branches must require signatures with only the filtered universal bypass actors, excluding the PR fixer App."
+    error_message = "Protected branches require signatures, and only the declared actors may bypass by pull request."
   }
 
   assert {
@@ -1099,21 +1076,16 @@ run "placeholder_org_disables_org_specific_extras" {
     condition = (
       local.pr_reconcile_config == null &&
       alltrue([
-        for id in local.required_signatures_bypass_app_ids : length([
-          for actor in github_organization_ruleset.required_signatures.bypass_actors : actor
-          if actor.actor_id == id && actor.actor_type == "Integration" && actor.bypass_mode == "always"
-        ]) == 1
+        for actor in github_organization_ruleset.required_signatures.bypass_actors : actor.bypass_mode != "always"
       ]) &&
-      length([
-        for actor in github_organization_ruleset.required_signatures.bypass_actors : actor
-        if contains(local.required_signatures_bypass_app_ids, actor.actor_type == "Integration" ? actor.actor_id : 0)
-      ]) == length(local.required_signatures_bypass_app_ids) &&
-      length([
-        for actor in github_organization_ruleset.required_signatures_protected_branches.bypass_actors : actor
-        if contains(local.required_signatures_bypass_app_ids, actor.actor_type == "Integration" ? actor.actor_id : 0)
-      ]) == 0
+      sort([
+        for actor in github_organization_ruleset.required_signatures_protected_branches.bypass_actors : "${actor.actor_type == "Integration" ? actor.actor_id : 0}:${actor.actor_type}:${actor.bypass_mode}"
+        ]) == sort(concat(
+        ["0:OrganizationAdmin:pull_request"],
+        [for id in local.rulesets_defaults.universal_bypass_app_ids : "${id}:Integration:pull_request"],
+      ))
     )
-    error_message = "Without pr-reconcile.yml, every configured signature-bypass App must keep exactly one always-mode Integration bypass on non-protected branches and none on protected branches."
+    error_message = "Without pr-reconcile.yml, the non-protected-branch signature ruleset has no always-mode bypass, and protected branches require signatures with only the declared actors allowed to bypass by pull request."
   }
 
   assert {

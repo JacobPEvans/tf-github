@@ -29,10 +29,7 @@ resource "github_organization_ruleset" "org_gitflow_base" {
   }
 
   dynamic "bypass_actors" {
-    for_each = [
-      for actor in try(local.ruleset_bypass_actors["org_gitflow_base"], local.universal_bypass_actors) : actor
-      if !contains(local.required_signatures_bypass_app_ids, coalesce(actor.actor_id, 0))
-    ]
+    for_each = try(local.ruleset_bypass_actors["org_gitflow_base"], local.universal_bypass_actors)
     content {
       actor_id    = bypass_actors.value.actor_id
       actor_type  = bypass_actors.value.actor_type
