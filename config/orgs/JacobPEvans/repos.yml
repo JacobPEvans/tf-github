@@ -179,3 +179,26 @@ repos:
       - visualization
     homepage_url: https://jacobpevans.github.io/repo-graph/
     pages_build_type: workflow
+  # GitHub allows 20 topics. The group adds three to these.
+  python-template:
+    visibility: public
+    gitflow: false
+    description: "Professional Python project template with pytest, automated code quality (Black, Ruff, MyPy, Bandit), pre-commit hooks, and GitHub Actions mandating 100% coverage. Targets Python 3.11+ and eliminates boilerplate setup, enabling immediate development with rigorous quality gates for production-ready projects."
+    topics:
+      - bandit
+      - best-practices
+      - black
+      - ci-cd
+      - code-coverage
+      - code-quality
+      - github-actions
+      - mypy
+      - pre-commit
+      - pyproject-toml
+      - pytest
+      - python
+      - python-template
+      - ruff
+      - security-scanning
+      - testing
+      - type-checking

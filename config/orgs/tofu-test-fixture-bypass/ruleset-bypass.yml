@@ -1,0 +1,11 @@
+none:
+  - code_scanning
+  - org_branch_write_restriction
+  - org_gitflow_base
+  - required_signatures
+  - required_signatures_protected_branches
+  - org_upstream_fork_protection
+  - docs_publisher
+admins:
+  - ai_review
+  - org_review_gate

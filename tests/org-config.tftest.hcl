@@ -24,7 +24,7 @@ mock_provider "github" {
 
   mock_data "github_repositories" {
     defaults = {
-      names = ["sample"]
+      names = ["ansible-media"]
     }
   }
 
@@ -331,7 +331,7 @@ run "empty_non_dryvist_config_plans_from_live_repo_data" {
       local.managed_repos[".agents"].visibility == "public" &&
       local.managed_repos[".agents"].description == local.repos_config.repos[".agents"].description &&
       !try(local.managed_repos[".agents"].archived, false) &&
-      local.managed_repos["sample"].visibility == "public"
+      local.managed_repos["ansible-media"].visibility == "public"
     )
     error_message = "Both org profile repos must always be managed alongside repos enumerated from GitHub."
   }
@@ -411,8 +411,8 @@ run "main_from_renovate_preset_is_configured_as_default" {
 
   assert {
     condition = (
-      contains(local.main_from_renovate_repos, "sample") &&
-      !contains(local.gitflow_repos, "sample") &&
+      contains(local.main_from_renovate_repos, "ansible-media") &&
+      !contains(local.gitflow_repos, "ansible-media") &&
       !contains(local.main_from_renovate_repos, "example-a")
     )
     error_message = "The selected repo must be bootstrapped as trunk-based from its Renovate branch."
@@ -420,16 +420,16 @@ run "main_from_renovate_preset_is_configured_as_default" {
 
   assert {
     condition = (
-      github_branch.main_from_renovate_preset["sample"].branch == "main" &&
-      github_branch.main_from_renovate_preset["sample"].source_branch == "chore/renovate-inherit-preset"
+      github_branch.main_from_renovate_preset["ansible-media"].branch == "main" &&
+      github_branch.main_from_renovate_preset["ansible-media"].source_branch == "chore/renovate-inherit-preset"
     )
     error_message = "The selected repo's main branch must be created from the Renovate branch."
   }
 
   assert {
     condition = (
-      github_branch_default.main_from_renovate_preset["sample"].repository == "sample" &&
-      github_branch_default.main_from_renovate_preset["sample"].branch == "main"
+      github_branch_default.main_from_renovate_preset["ansible-media"].repository == "ansible-media" &&
+      github_branch_default.main_from_renovate_preset["ansible-media"].branch == "main"
     )
     error_message = "The created main branch must become the selected repo's default branch."
   }
@@ -526,14 +526,14 @@ run "jpe_ansible_uses_trunk_defaults_and_admin_only_main_bypass" {
   override_data {
     target = data.github_repositories.org
     values = {
-      names = ["ansible-ai-agents", "legacy"]
+      names = ["ansible-ai-agents", "ansible-secrets-management", "tf-media"]
     }
   }
 
   override_data {
     target = data.github_repositories.existing
     values = {
-      names = ["ansible-ai-agents", "legacy"]
+      names = ["ansible-ai-agents", "ansible-secrets-management", "tf-media"]
     }
   }
 
@@ -549,15 +549,16 @@ run "jpe_ansible_uses_trunk_defaults_and_admin_only_main_bypass" {
     condition = (
       local.trunk_based_config.enabled &&
       length(local.gitflow_repos) == 0 &&
-      toset(keys(github_repository_custom_property.gitflow)) == toset(["ansible-ai-agents", "legacy"]) &&
+      toset(keys(github_repository_custom_property.gitflow)) == toset(["ansible-ai-agents", "ansible-secrets-management", "tf-media"]) &&
       alltrue([
         for property in values(github_repository_custom_property.gitflow) : property.property_value == toset(["false"])
       ]) &&
       alltrue([
-        for name in ["ansible-ai-agents", "legacy"] : github_branch_default.develop[name].branch == "main"
+        for name in ["ansible-ai-agents", "tf-media"] : github_branch_default.develop[name].branch == "main"
       ]) &&
+      !contains(keys(github_branch_default.develop), "ansible-secrets-management") &&
       alltrue([
-        for name in ["ansible-ai-agents", "legacy"] : github_branch.develop[name].branch == "develop"
+        for name in ["ansible-ai-agents", "tf-media"] : github_branch.develop[name].branch == "develop"
       ])
     )
     error_message = "The owner trunk setting must clear gitflow on every adopted repository, make main the default, and preserve existing develop refs."
@@ -1204,6 +1205,39 @@ run "required_workflow_rulesets_use_default_enforcement" {
   }
 }
 
+run "jpe_cribl_uses_selected_runner_and_retained_code_scanning_targets" {
+  command = plan
+
+  variables {
+    github_owner                 = "jpe-cribl"
+    dryvist_org_extras           = false
+    adopt_existing_runner_groups = false
+    codeql_import_enabled        = false
+    automation_bypass_app_ids    = [1]
+  }
+
+  override_data {
+    target = data.github_repositories.public_for_codeql
+    values = {
+      names = ["current-public"]
+    }
+  }
+
+  assert {
+    condition = (
+      github_actions_runner_group.private["runners-public"].visibility == "selected" &&
+      !github_actions_runner_group.private["runners-public"].allows_public_repositories &&
+      length(github_organization_ruleset.code_scanning) == 1 &&
+      tolist(github_organization_ruleset.code_scanning[0].conditions[0].repository_name[0].include) == sort([
+        "cc-edge-macos-power-thermal-io",
+        "cc-edge-the-mac-pack-io",
+        "current-public",
+      ])
+    )
+    error_message = "jpe-cribl must keep the configured runner policy and retained CodeQL ruleset targets."
+  }
+}
+
 run "event_forwarder_is_independently_opted_in" {
   command = plan
 
@@ -1424,13 +1458,13 @@ run "default_branch_merge_restriction_uses_owner_repos_and_bypass_apps" {
 
   assert {
     condition = (
-      length(github_organization_ruleset.org_default_branch_merge_restriction[0].bypass_actors) == 2 + length(local.universal_bypass_actors) &&
+      length(github_organization_ruleset.org_default_branch_merge_restriction[0].bypass_actors) == 3 + length(local.universal_bypass_actors) &&
       length([for actor in github_organization_ruleset.org_default_branch_merge_restriction[0].bypass_actors : actor if actor.actor_type == "Integration" && actor.bypass_mode == "pull_request"]) == 1 + length(local.rulesets_defaults.universal_bypass_app_ids) &&
-      [for actor in github_organization_ruleset.org_default_branch_merge_restriction[0].bypass_actors : actor.actor_id if actor.bypass_mode == "exempt"] == [2] &&
-      toset([for actor in github_organization_ruleset.org_default_branch_merge_restriction[0].bypass_actors : actor.actor_id if actor.actor_type == "Integration"]) == toset(concat([1, 2], local.rulesets_defaults.universal_bypass_app_ids)) &&
+      toset([for actor in github_organization_ruleset.org_default_branch_merge_restriction[0].bypass_actors : actor.actor_id if actor.bypass_mode == "exempt"]) == toset([2, 3]) &&
+      toset([for actor in github_organization_ruleset.org_default_branch_merge_restriction[0].bypass_actors : actor.actor_id if actor.actor_type == "Integration"]) == toset(concat([1, 2, 3], local.rulesets_defaults.universal_bypass_app_ids)) &&
       length([for actor in github_organization_ruleset.org_default_branch_merge_restriction[0].bypass_actors : actor if actor.actor_type == "OrganizationAdmin" && actor.actor_id == null && actor.bypass_mode == "pull_request"]) == 1
     )
-    error_message = "The canary ruleset must exempt only the release app and let the other app and OrganizationAdmin bypass through pull requests only."
+    error_message = "The canary ruleset must exempt only the release app and the listed apps and let the other app and OrganizationAdmin bypass through pull requests only."
   }
 }
 
@@ -1507,7 +1541,7 @@ run "merge_tier_property_declared_and_set_per_repository" {
   override_data {
     target = data.github_repositories.existing
     values = {
-      names = ["sample", ".github", ".github-private"]
+      names = ["ansible-media", ".github", ".github-private"]
     }
   }
 
@@ -1523,7 +1557,7 @@ run "merge_tier_property_declared_and_set_per_repository" {
   }
 
   assert {
-    condition     = github_repository_custom_property.merge_tier["sample"].property_value == toset(["hot"])
+    condition     = github_repository_custom_property.merge_tier["ansible-media"].property_value == toset(["hot"])
     error_message = "A repos.yml entry selecting merge_tier must set that exact value on its repository."
   }
 
@@ -1545,7 +1579,7 @@ run "merge_tier_property_declared_and_set_per_repository" {
 
   assert {
     condition = (
-      local.merge_tier_if_forced["sample"] == "standard" &&
+      local.merge_tier_if_forced["ansible-media"] == "standard" &&
       local.merge_tier_if_forced[".github"] == "legacy" &&
       !contains(values(local.merge_tier_if_forced), "hot")
     )
@@ -1603,10 +1637,10 @@ run "new_repository_gets_no_property_until_it_exists" {
 
   assert {
     condition = (
-      contains(keys(module.repo_settings), "sample") &&
-      !contains(keys(github_repository_custom_property.ci_gate), "sample") &&
-      !contains(keys(github_repository_custom_property.gitflow), "sample") &&
-      !contains(keys(github_repository_custom_property.merge_tier), "sample")
+      contains(keys(module.repo_settings), "ansible-media") &&
+      !contains(keys(github_repository_custom_property.ci_gate), "ansible-media") &&
+      !contains(keys(github_repository_custom_property.gitflow), "ansible-media") &&
+      !contains(keys(github_repository_custom_property.merge_tier), "ansible-media")
     )
     error_message = "A managed repo that does not exist yet must be planned without property addresses."
   }
@@ -1634,7 +1668,7 @@ run "unmanaged_repository_labels_are_not_read" {
   override_data {
     target = data.github_repositories.org
     values = {
-      names = ["client", "sample"]
+      names = ["client", "ansible-media"]
     }
   }
 
@@ -1660,12 +1694,12 @@ run "unmanaged_repository_labels_are_not_read" {
   }
 
   assert {
-    condition     = keys(data.github_issue_labels.existing) == ["sample"]
+    condition     = keys(data.github_issue_labels.existing) == ["ansible-media"]
     error_message = "A plan must read existing labels only for repositories outside unmanaged_repositories."
   }
 
   assert {
-    condition     = keys(github_issue_labels.org) == ["sample"]
+    condition     = keys(github_issue_labels.org) == ["ansible-media"]
     error_message = "A label set must exist for every enumerated repository whose labels are read, and none for unmanaged ones."
   }
 }
@@ -1759,7 +1793,7 @@ run "repos_yml_homepage_url_reaches_repository_settings" {
   }
 
   assert {
-    condition     = module.repo_settings["sample"].homepage_url == "https://example.com/fixture"
+    condition     = module.repo_settings["ansible-media"].homepage_url == "https://example.com/fixture"
     error_message = "A repos.yml homepage_url must reach the repository's homepage_url."
   }
 }
@@ -1794,6 +1828,11 @@ run "a_renamed_repository_is_adopted_by_its_previous_name" {
       !contains(keys(module.repo_settings), "old-name")
     )
     error_message = "A renamed repository is managed under its new name and imported by the name that is live."
+  }
+
+  assert {
+    condition     = module.repo_groups.topics["new-name"] == tolist(["group-media", "media", "media-server"]) && module.repo_groups.topics["other"] == tolist([])
+    error_message = "A repository named in groups.yml gets its group's topics; one listed under none keeps its own."
   }
 
   assert {
@@ -1933,20 +1972,20 @@ run "ai_untrusted_exclude_removes_a_public_repository" {
   override_data {
     target = data.github_repositories.org
     values = {
-      names = ["sample", "other-public"]
+      names = ["ansible-media", "other-public"]
     }
   }
 
   override_data {
     target = data.github_repositories.existing
     values = {
-      names = ["sample", "other-public"]
+      names = ["ansible-media", "other-public"]
     }
   }
 
   assert {
     condition = (
-      github_repository_custom_property.ai_untrusted_ok["sample"].property_value == toset(["false"]) &&
+      github_repository_custom_property.ai_untrusted_ok["ansible-media"].property_value == toset(["false"]) &&
       github_repository_custom_property.ai_untrusted_ok["other-public"].property_value == toset(["true"])
     )
     error_message = "An excluded public repository is set to false, and every other public repository to true."

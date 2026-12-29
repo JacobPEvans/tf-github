@@ -78,13 +78,30 @@ locals {
   )
 }
 
+# Adds the topics of each repository's group. A public repository names its group in groups.yml, a private one in the
+# `group` key of its private override.
+module "repo_groups" {
+  source = "./modules/repo-groups"
+  repositories = {
+    for name, repo in local.managed_repos : name => {
+      topics = repo.topics
+      group  = try(local.repo_groups[name], repo.group, null)
+      # An organization with a groups.yml names a group for every public repository.
+      needed = (
+        local.repo_groups_config != null && repo.visibility == "public" && !try(repo.archived, false) &&
+        !contains(var.unmanaged_repositories, name)
+      )
+    }
+  }
+}
+
 module "repo_settings" {
   source   = "./modules/repo-settings"
   for_each = local.managed_repos
 
   name        = each.key
   description = each.value.description
-  topics      = each.value.topics
+  topics      = module.repo_groups.topics[each.key]
   # A repos.yml entry may set homepage_url; otherwise the live value is kept, so enrolment never blanks it.
   homepage_url    = try(each.value.homepage_url, data.github_repository.enumerated[each.key].homepage_url, null)
   visibility      = each.value.visibility

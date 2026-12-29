@@ -140,6 +140,19 @@ repos:
       - api
       - observability
       - typescript
+  cc-stream-whenaireset-rest-io:
+    visibility: public
+    gitflow: false
+    description: "Cribl Stream pack: collects AI usage limit resets from the WhenAIReset API."
+    family: cribl
+    topics:
+      - cribl
+      - cribl-stream
+      - cribl-pack
+      - api
+      - ai
+      - observability
+      - typescript
   cc-stream-dynatrace-io:
     visibility: public
     gitflow: false

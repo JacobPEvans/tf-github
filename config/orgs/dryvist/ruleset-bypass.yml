@@ -1,0 +1,16 @@
+# Rulesets can use no shared bypass actors or organization administrators only.
+none:
+  - code_scanning
+  - org_branch_write_restriction
+  - org_gitflow_base
+  - org_green_branch
+  - org_topic_branches
+  - required_signatures
+  - required_signatures_protected_branches
+  - org_upstream_fork_protection
+  - docs_publisher
+admins:
+  - ai_review
+  - conventions
+  - markdown_lint
+  - org_review_gate

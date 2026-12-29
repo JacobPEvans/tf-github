@@ -1,0 +1,19 @@
+---
+# Group of each repository. A repository named ansible-<group> or tf-<group> needs no entry.
+agents:
+  - ai-agents
+  - ai-assistant-instructions
+  - ai-cli-permissions
+  - claude-code-plugins
+  - jpe-ai-delegation
+  - token-meter
+cicd:
+  - merge-flow-fixture
+  - merge-flow-fixture-consumer
+  - pr-automation-fixture
+llm:
+  - gpu-serving-recipes
+  - llm-prompt-evals
+  - mlx-benchmarks
+  - tau2-bench
+  - tf-homelab-llms

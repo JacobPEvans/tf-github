@@ -8,16 +8,16 @@ locals {
   org_runner_groups = {
     for group in coalesce(try(yamldecode(file("${local.org_config_dir}/runner-groups.yml")).runner_groups, null), []) : group.name => group
   }
+  code_scanning_config = try(yamldecode(file("${local.org_config_dir}/code-scanning.yml")), {})
 
   release_app_ids = [
     for variable in data.github_actions_organization_variables.org.variables : tonumber(trimspace(variable.value))
     if variable.name == "GH_ACTION_RELEASE_PLEASE_APP_ID" && trimspace(variable.value) != ""
   ]
 
-  rulesets_defaults = yamldecode(file("${path.module}/config/rulesets-defaults.yml"))
-  # Every managed branch ruleset lets org admins and the universal Apps merge
-  # a pull request past it. OrganizationAdmin has no actor_id; the API reads it
-  # back as null.
+  rulesets_defaults     = yamldecode(file("${path.module}/config/rulesets-defaults.yml"))
+  ruleset_bypass_config = try(yamldecode(file("${local.org_config_dir}/ruleset-bypass.yml")), {})
+  # Shared branch-ruleset bypass actors. OrganizationAdmin has no actor_id; the API reads it back as null.
   universal_bypass_actors = concat(
     [{ actor_id = null, actor_type = "OrganizationAdmin", bypass_mode = "pull_request" }],
     [for actor_id in local.rulesets_defaults.universal_bypass_app_ids : {
@@ -30,22 +30,58 @@ locals {
     for actor in local.universal_bypass_actors : actor
     if actor.actor_type == "OrganizationAdmin"
   ]
+  ruleset_bypass_actors = merge(
+    {
+      for name in try(local.ruleset_bypass_config.none, []) :
+      name => slice(local.universal_bypass_actors, 0, 0)
+    },
+    {
+      for name in try(local.ruleset_bypass_config.admins, []) :
+      name => local.trunk_based_bypass_actors
+    },
+  )
   # GitHub returns the administrators first, then the Apps by number. The same
   # order here keeps the next plan empty.
   app_bypass_actors = {
-    for name, app_ids in {
-      automerge      = local.automerge_bypass_app_ids
-      docs_publisher = local.docs_publisher_bypass_app_ids
-      review_gate    = toset(local.release_app_ids)
-      } : name => concat(local.trunk_based_bypass_actors, [
-        for actor_id in setunion(app_ids, local.rulesets_defaults.universal_bypass_app_ids) :
+    for name, config in {
+      automerge = {
+        ruleset = "org_automerge_manual"
+        app_ids = local.automerge_bypass_app_ids
+      }
+      docs_publisher = {
+        ruleset = "docs_publisher"
+        app_ids = local.docs_publisher_bypass_app_ids
+      }
+      review_gate = {
+        ruleset = "org_review_gate"
+        app_ids = toset(local.release_app_ids)
+      }
+      } : name => concat(
+      [
+        for actor in try(local.ruleset_bypass_actors[config.ruleset], local.universal_bypass_actors) : actor
+        if actor.actor_type == "OrganizationAdmin"
+      ],
+      [
+        for actor_id in setunion(
+          config.app_ids,
+          toset([
+            for actor in try(local.ruleset_bypass_actors[config.ruleset], local.universal_bypass_actors) : actor.actor_id
+            if actor.actor_type == "Integration"
+          ]),
+        ) :
         { actor_id = actor_id, actor_type = "Integration", bypass_mode = "pull_request" }
-    ])
+      ],
+    )
   }
   central          = yamldecode(file("${path.module}/config/central.yml"))
   ruleset_imports  = try(yamldecode(file("${local.org_config_dir}/ruleset-imports.yml")).imports, {})
   actions_defaults = local.rulesets_defaults.actions
   repos_config     = try(yamldecode(file("${local.org_config_dir}/repos.yml")), {})
+  # Group by repository name, from the selected org's optional groups.yml.
+  repo_groups_config = try(yamldecode(file("${local.org_config_dir}/groups.yml")), null)
+  repo_groups = merge([
+    for group, names in coalesce(local.repo_groups_config, {}) : { for name in names : name => group }
+  ]...)
   automerge_config = try(yamldecode(file("${local.org_config_dir}/automerge.yml")), {
     manual = { prefixes = [], repos = [] }
   })
@@ -73,7 +109,10 @@ locals {
   merge_restriction_config = try(yamldecode(file("${local.org_config_dir}/merge-restriction.yml")), {
     repos = []
   })
-  merge_restriction_exempt_app_ids   = toset(try(local.merge_restriction_config.exempt_release_app, false) ? local.release_app_ids : [])
+  merge_restriction_exempt_app_ids = toset(concat(
+    try(local.merge_restriction_config.exempt_release_app, false) ? local.release_app_ids : [],
+    try(local.merge_restriction_config.exempt_app_ids, []),
+  ))
   docs_publisher                     = try(yamldecode(file("${local.org_config_dir}/docs-publisher.yml")), {})
   required_workflows_config          = try(yamldecode(file("${local.org_config_dir}/required-workflows.yml")), {})
   trunk_based_config                 = try(yamldecode(file("${local.org_config_dir}/trunk-based.yml")), { enabled = false })
