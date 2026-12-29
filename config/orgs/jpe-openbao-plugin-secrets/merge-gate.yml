@@ -8,3 +8,4 @@ merge_gate:
       repos:
         - .github
         - openbao-plugin-secrets-proxmox
+        - openbao-plugin-secrets-template

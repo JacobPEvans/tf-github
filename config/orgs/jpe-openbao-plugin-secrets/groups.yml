@@ -4,3 +4,4 @@ security:
   - openbao-plugin-secrets-backblaze
   - openbao-plugin-secrets-openrouter
   - openbao-plugin-secrets-proxmox
+  - openbao-plugin-secrets-template
