@@ -4,3 +4,6 @@ enforcement: active
 repos:
   - "~ALL"
 exempt_release_app: true
+# The PR Reconcile sweep merges with jacobpevans-claude.
+exempt_app_ids:
+  - 2956476
