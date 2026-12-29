@@ -4,6 +4,7 @@ enforcement: active
 repos:
   - "~ALL"
 exempt_release_app: true
-# The hosted Renovate App merges its own pull requests here.
+# The hosted Renovate App merges its own pull requests here; the PR Reconcile sweep merges with jacobpevans-claude.
 exempt_app_ids:
   - 2740
+  - 2956476
