@@ -249,7 +249,7 @@ variable "hermes_webhook_secret" {
   default     = ""
 }
 
-# Event queue intake for check_run and pull_request events. Off until the intake
+# Event queue intake for check_suite and pull_request events. Off until the intake
 # records exist in Vault, so the plan never reads absent paths.
 variable "event_queue_webhook_enabled" {
   description = "Create the event queue org webhook from the intake records in Vault."

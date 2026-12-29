@@ -1334,12 +1334,12 @@ run "event_queue_webhook_created_when_enabled_with_intake_records" {
   assert {
     condition = (
       length(github_organization_webhook.event_queue) == 1 &&
-      toset(github_organization_webhook.event_queue[0].events) == toset(["check_run", "pull_request"]) &&
+      toset(github_organization_webhook.event_queue[0].events) == toset(["check_suite", "pull_request"]) &&
       github_organization_webhook.event_queue[0].configuration[0].url == "https://example.invalid/queue" &&
       github_organization_webhook.event_queue[0].configuration[0].secret == "test-secret" &&
       github_organization_webhook.event_queue[0].active == true
     )
-    error_message = "The event queue webhook must send check_run and pull_request events to the intake URL, signed with the intake HMAC secret, when enabled."
+    error_message = "The event queue webhook must send check_suite and pull_request events to the intake URL, signed with the intake HMAC secret, when enabled."
   }
 }
 
