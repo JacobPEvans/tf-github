@@ -116,6 +116,7 @@ repos:
     allow_update_branch: true
   tau2-bench:
     visibility: public
+    archived: true
     fork_of: sierra-research/tau2-bench
     family: ai
     description: "tau2-bench fork: adds CLI flags for pinning every model role."
