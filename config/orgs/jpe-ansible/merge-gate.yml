@@ -31,6 +31,7 @@ merge_gate:
       repos:
         - ansible-agents
         - ansible-ai-agents
+        - ansible-automation
         - ansible-cicd
         - ansible-database
         - ansible-hermes
@@ -40,3 +41,4 @@ merge_gate:
         - ansible-secrets-management
         - ansible-smarthome
         - ansible-storage
+        - ansible-workstation
