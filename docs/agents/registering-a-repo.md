@@ -40,6 +40,9 @@ changes to that source for existing repositories.
 An entry may set `auto_init: false` to create the repository empty, so that its
 first push can bring an existing history. Existing repositories ignore it.
 
+An entry may set `github_defaults: true` to keep GitHub's own wiki, merge titles and
+Dependabot security updates, for a repository that Renovate does not cover.
+
 An entry may set `pages_build_type: workflow` to publish GitHub Pages from
 GitHub Actions. An entry that omits it leaves the repository's Pages settings
 unmanaged. If the repository already has a Pages site, import it into

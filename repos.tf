@@ -111,6 +111,8 @@ module "repo_settings" {
   archived = try(each.value.archived, false)
   # Optional, like archived.
   allow_update_branch = try(each.value.allow_update_branch, false)
+  # Optional, like archived.
+  github_defaults = try(each.value.github_defaults, false)
   # Org-wide, from the top-level `allow_rebase_merge` key of the org's repos.yml; off when absent.
   allow_rebase_merge = try(local.repos_config.allow_rebase_merge, false)
   # Optional — absent fork_of passes null so existing repos retain today's

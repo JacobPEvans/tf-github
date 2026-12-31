@@ -104,6 +104,12 @@ variable "allow_rebase_merge" {
   default     = false
 }
 
+variable "github_defaults" {
+  description = "Keep GitHub's own defaults for the wiki, the merge titles and Dependabot security updates. For a repository that Renovate does not cover."
+  type        = bool
+  default     = false
+}
+
 variable "allow_update_branch" {
   description = "Show the \"Update branch\" button on pull requests whose head is behind the base. Defaults to false."
   type        = bool
