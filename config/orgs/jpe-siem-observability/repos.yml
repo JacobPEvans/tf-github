@@ -1,4 +1,4 @@
-# Per-repo overrides for jpe-siem-observability repositories managed by tofu-github.
+# Per-repo overrides for jpe-siem-observability repositories managed by tf-github.
 repos:
   homelab-wall-feed:
     description: "Read-only gateway: serves observability data to a homelab dashboard."

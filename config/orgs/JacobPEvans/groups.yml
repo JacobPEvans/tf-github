@@ -9,7 +9,7 @@ cicd:
   - JacobPEvans.github.io
   - python-template
   - repo-graph
-  - tofu-github
+  - tf-github
 llm:
   - tofu-aws-bedrock
 observability:

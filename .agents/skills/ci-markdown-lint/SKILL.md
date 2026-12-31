@@ -1,6 +1,6 @@
 ---
 name: ci-markdown-lint
-description: Fix a failing Markdown Lint check (markdownlint-cli2) in the CI Gate of dryvist/tofu-github.
+description: Fix a failing Markdown Lint check (markdownlint-cli2) in the CI Gate of JacobPEvans/tf-github.
 triggers:
   - Markdown Lint
   - gate / Markdown Lint / Lint

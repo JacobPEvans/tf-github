@@ -1,4 +1,4 @@
-# Per-repo overrides for JacobPEvans repositories managed by tofu-github.
+# Per-repo overrides for JacobPEvans repositories managed by tf-github.
 repos:
   .agents:
     visibility: public
@@ -100,7 +100,8 @@ repos:
       - observability
       - homelab
 
-  tofu-github:
+  tf-github:
+    renamed_from: tofu-github
     visibility: public
     gitflow: true
     description: "OpenTofu-managed GitHub org governance for dryvist: rulesets, required workflows, and org/repo settings as code."

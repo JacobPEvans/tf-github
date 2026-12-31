@@ -1,4 +1,4 @@
-# Per-repo overrides for jpe-ansible repositories managed by tofu-github.
+# Per-repo overrides for jpe-ansible repositories managed by tf-github.
 repos:
   agent-skills:
     renamed_from: .agents

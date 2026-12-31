@@ -1,4 +1,4 @@
-# Per-repo overrides for jpe-splunk repositories managed by tofu-github.
+# Per-repo overrides for jpe-splunk repositories managed by tf-github.
 repos:
   Jacobs_Alerts_for_Homelab:
     visibility: public

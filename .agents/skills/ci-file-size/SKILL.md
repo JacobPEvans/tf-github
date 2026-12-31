@@ -1,6 +1,6 @@
 ---
 name: ci-file-size
-description: Fix a failing File Size check in the CI Gate of dryvist/tofu-github (org byte limits on .md, .nix and .tf files).
+description: Fix a failing File Size check in the CI Gate of JacobPEvans/tf-github (org byte limits on .md, .nix and .tf files).
 triggers:
   - File Size
   - gate / File Size / Check
