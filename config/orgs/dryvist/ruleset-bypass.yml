@@ -1,5 +1,5 @@
-# Rulesets can use no shared bypass actors or organization administrators only.
-none:
+# Rulesets that organization administrators can't bypass. The Apps in universal_bypass_app_ids can.
+no_admins:
   - code_scanning
   - org_branch_write_restriction
   - org_gitflow_base
@@ -9,8 +9,3 @@ none:
   - required_signatures_protected_branches
   - org_upstream_fork_protection
   - docs_publisher
-admins:
-  - ai_review
-  - conventions
-  - markdown_lint
-  - org_review_gate

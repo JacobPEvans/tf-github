@@ -10,14 +10,14 @@ Shared policy values stay in `config/commit-message-pattern.txt` and
 
 Required workflow gates are enabled by `config/orgs/<github_owner>/required-workflows.yml`.
 
-`ruleset-bypass.yml` can list ruleset names under `none` to omit organization administrators and universal Apps,
-or under `admins` to keep only organization administrators from the shared list. Unlisted rulesets use the shared bypass actors.
+`ruleset-bypass.yml` can list ruleset names under `no_admins`: organization administrators can't bypass them, the universal
+Apps can. Unlisted rulesets use the shared bypass actors.
 
 Default-branch merge restrictions use `config/orgs/<github_owner>/merge-restriction.yml` with a `repos` list
 (`~ALL` covers every repository of the owner).
-The ruleset is created only when that list is non-empty. With `exempt_release_app: true` the release App is
-not evaluated against this ruleset; every other ruleset still applies to it. `exempt_app_ids` lists further Apps
-with the same exemption.
+The ruleset is created only when that list is non-empty. It is never evaluated for organization administrators and
+the Apps in `universal_bypass_app_ids` and `merge_exempt_app_ids` of `config/rulesets-defaults.yml`; every other ruleset
+still applies to them. `exempt_release_app: true` adds the release App, `exempt_app_ids` lists further Apps of one owner.
 
 A `repos.yml` entry may set `codeql_languages` to pin the CodeQL default-setup languages on a public repository.
 
