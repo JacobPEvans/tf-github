@@ -17,6 +17,8 @@ locals {
   # Previous names of renamed repos (`renamed_from` in the selected per-org
   # repos.yml), kept out of the enumeration so the old live name never gets its
   # own instance.
+  # A git-flow repo is renamed on GitHub first and applied right after: the
+  # imports of its develop and default branch look up the live name.
   renamed_from = toset([
     for cfg in values(local.repos) : cfg.renamed_from
     if try(cfg.renamed_from, null) != null
