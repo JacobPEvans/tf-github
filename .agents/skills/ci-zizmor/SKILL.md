@@ -1,6 +1,6 @@
 ---
 name: ci-zizmor
-description: Fix a failing Workflow Security (zizmor) check in the CI Gate of dryvist/tofu-github.
+description: Fix a failing Workflow Security (zizmor) check in the CI Gate of JacobPEvans/tf-github.
 triggers:
   - Workflow Security (zizmor)
   - gate / Workflow Security (zizmor) / Workflow Security (zizmor)

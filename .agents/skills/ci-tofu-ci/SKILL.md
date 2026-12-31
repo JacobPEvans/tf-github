@@ -1,6 +1,6 @@
 ---
 name: ci-tofu-ci
-description: Fix a failing OpenTofu CI check (tofu fmt/validate, tflint) in the CI Gate of dryvist/tofu-github.
+description: Fix a failing OpenTofu CI check (tofu fmt/validate, tflint) in the CI Gate of JacobPEvans/tf-github.
 triggers:
   - OpenTofu CI
   - gate / OpenTofu CI / OpenTofu

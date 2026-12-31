@@ -1,4 +1,4 @@
-# tofu-github
+# tf-github
 
 OpenTofu-managed GitHub **organization governance** for the organization
 selected by each workspace. Each organization uses the same root with its own
@@ -189,8 +189,8 @@ key.
   direnv:
 
   ```bash
-  git clone git@github.com:dryvist/tofu-github.git
-  cd tofu-github && direnv allow   # provides tofu, sops, linters
+  git clone git@github.com:JacobPEvans/tf-github.git
+  cd tf-github && direnv allow   # provides tofu, sops, linters
   ```
 
 - **A reachable Terrakube workspace.** State, locking, and remote

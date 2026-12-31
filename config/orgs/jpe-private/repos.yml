@@ -1,4 +1,4 @@
-# Per-repo overrides for jpe-private repositories managed by tofu-github.
+# Per-repo overrides for jpe-private repositories managed by tf-github.
 repos:
   .agents:
     description: "Reusable agent skills with shared instructions for organization projects."

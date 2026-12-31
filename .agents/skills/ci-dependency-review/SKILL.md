@@ -1,6 +1,6 @@
 ---
 name: ci-dependency-review
-description: Fix a failing Dependency Review check in the CI Gate of dryvist/tofu-github (new dependency vulnerabilities at moderate severity or higher).
+description: Fix a failing Dependency Review check in the CI Gate of JacobPEvans/tf-github (new dependency vulnerabilities at moderate severity or higher).
 triggers:
   - Dependency Review
   - gate / Dependency Review
