@@ -56,7 +56,7 @@ resource "github_repository" "this" {
   auto_init = var.auto_init
 
   has_issues      = true
-  has_wiki        = var.github_defaults
+  has_wiki        = var.github_defaults && !var.archived
   has_projects    = true
   has_discussions = false
 
