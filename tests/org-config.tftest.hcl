@@ -579,31 +579,28 @@ run "jpe_ansible_uses_trunk_defaults_and_shared_main_bypass" {
     condition = (
       jsondecode(restapi_object.org_branch_protection.data).enforcement == "active" &&
       tolist(jsondecode(restapi_object.org_branch_protection.data).conditions.ref_name.include) == tolist(["~DEFAULT_BRANCH"]) &&
-      length(jsondecode(restapi_object.org_branch_protection.data).conditions.repository_property.exclude) == 0 &&
+      toset(jsondecode(restapi_object.org_branch_protection.data).conditions.repository_property.exclude[*].name) == toset(["gitflow", "upstream_fork"]) &&
       length([for rule in jsondecode(restapi_object.org_branch_protection.data).rules : rule if rule.type == "required_signatures"]) == 1 &&
       length([for rule in jsondecode(restapi_object.org_branch_protection.data).rules : rule if rule.type == "required_linear_history"]) == 1 &&
       length([for rule in jsondecode(restapi_object.org_branch_protection.data).rules : rule if rule.type == "deletion"]) == 1 &&
       length([for rule in jsondecode(restapi_object.org_branch_protection.data).rules : rule if rule.type == "non_fast_forward"]) == 1
     )
-    error_message = "The jpe-ansible default-branch ruleset must actively require signatures and linear history and block deletion and force pushes."
+    error_message = "The jpe-ansible default-branch ruleset must actively require signatures and linear history and block deletion and force pushes. GitHub matches no repository when its property condition is empty."
   }
 
   assert {
     condition = (
       one([for rule in jsondecode(restapi_object.org_branch_protection.data).rules : rule if rule.type == "pull_request"]).parameters.required_review_thread_resolution &&
       tolist(one([for rule in jsondecode(restapi_object.org_branch_protection.data).rules : rule if rule.type == "pull_request"]).parameters.allowed_merge_methods) == tolist(["squash"]) &&
-      !one([for rule in jsondecode(restapi_object.org_branch_protection.data).rules : rule if rule.type == "required_status_checks"]).parameters.strict_required_status_checks_policy &&
-      one(one([for rule in jsondecode(restapi_object.org_branch_protection.data).rules : rule if rule.type == "required_status_checks"]).parameters.required_status_checks).context == "gate / Merge Gate" &&
-      one(one([for rule in jsondecode(restapi_object.org_branch_protection.data).rules : rule if rule.type == "required_status_checks"]).parameters.required_status_checks).integration_id == one(github_organization_ruleset.org_merge_gate["gate"].rules[0].required_status_checks[0].required_check).integration_id
+      length([for rule in jsondecode(restapi_object.org_branch_protection.data).rules : rule if rule.type == "required_status_checks"]) == 0
     )
-    error_message = "The jpe-ansible default-branch ruleset must require PRs with thread resolution, squash only, and a non-strict gate / Merge Gate check."
+    error_message = "The jpe-ansible default-branch ruleset must require PRs with thread resolution and squash only, and leave required checks to the merge gate rulesets."
   }
 
   assert {
     condition = alltrue(concat(
       [for ruleset in values(github_organization_ruleset.org_merge_gate) : !ruleset.rules[0].required_status_checks[0].strict_required_status_checks_policy],
       [for ruleset in github_organization_ruleset.merge_hold : !ruleset.rules[0].required_status_checks[0].strict_required_status_checks_policy],
-      [!one([for rule in jsondecode(restapi_object.org_branch_protection.data).rules : rule if rule.type == "required_status_checks"]).parameters.strict_required_status_checks_policy],
     ))
     error_message = "No managed required status checks may require branches to be up to date."
   }

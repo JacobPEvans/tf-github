@@ -3,8 +3,7 @@
 #
 # Reverse-engineered from the pre-Terraform "main" org ruleset plus new
 # directives: Conventional Commits enforcement and PR
-# thread resolution. Existing owners use the shared App bypass for PRs;
-# trunk-based owners allow only the human org-admin role. The companion
+# thread resolution. Every owner uses the shared bypass for PRs. The companion
 # required_signatures_protected_branches rule enforces signatures on protected
 # refs on legacy owners; trunk-based owners require signatures on every default branch.
 # Review-count enforcement lives in org_review_gate so its actors do not
@@ -43,11 +42,12 @@ resource "restapi_object" "org_branch_protection" {
         include = ["~DEFAULT_BRANCH"]
         exclude = []
       }
-      # Legacy owners exclude git-flow and upstream-fork repos. A trunk-based
-      # owner has no exclusions, so this ruleset covers every repository.
+      # Git-flow and upstream-fork repos have their own rulesets. The exclusions
+      # stay in place for a trunk-based owner, where no repository is git-flow:
+      # GitHub matches no repository when both lists are empty.
       repository_property = {
         include = []
-        exclude = local.trunk_based_config.enabled ? [] : [
+        exclude = [
           {
             name            = "gitflow"
             property_values = ["true"]
@@ -96,33 +96,11 @@ resource "restapi_object" "org_branch_protection" {
         { type = "deletion" },
         { type = "non_fast_forward" },
       ],
-      # slice keeps the tuple type in both cases; a conditional against [] cannot unify these object shapes.
-      slice([
-        { type = "required_linear_history" },
-        {
-          type = "required_status_checks"
-          parameters = {
-            do_not_enforce_on_create             = true
-            strict_required_status_checks_policy = false
-            required_status_checks = [{
-              # try(): slice evaluates both items even for orgs without a merge gate; the precondition guards trunk orgs.
-              context = try(local.merge_gate_contexts["gate"].context, null)
-              integration_id = try(one(
-                github_organization_ruleset.org_merge_gate["gate"].rules[0].required_status_checks[0].required_check
-              ).integration_id, null)
-            }]
-          }
-        },
-      ], 0, local.trunk_based_config.enabled ? 2 : 0),
+      # The merge gate rulesets hold the required checks, because their context
+      # differs between repositories.
+      local.trunk_based_config.enabled ? [{ type = "required_linear_history" }] : [],
     )
   })
-
-  lifecycle {
-    precondition {
-      condition     = !local.trunk_based_config.enabled || try(local.merge_gate_contexts["gate"].context, null) == "gate / Merge Gate"
-      error_message = "trunk-based protection requires the configured gate context to be gate / Merge Gate."
-    }
-  }
 
   depends_on = [github_organization_custom_properties.gitflow]
 }
