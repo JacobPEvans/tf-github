@@ -1,7 +1,8 @@
 # Who may update a default branch: see rulesets-default-branch-merge-restriction.tf.
 enforcement: active
 repos:
-  - "~ALL"
+  - "nix-ai"
+  - "nix-home"
 exempt_release_app: true
 # The hosted Renovate App merges its own pull requests here.
 exempt_app_ids:

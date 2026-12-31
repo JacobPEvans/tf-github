@@ -1,5 +1,6 @@
 # Who may update a default branch: see rulesets-default-branch-merge-restriction.tf.
 enforcement: active
 repos:
-  - "~ALL"
+  - ".github"
+  - ".github-ai"
 exempt_release_app: true
