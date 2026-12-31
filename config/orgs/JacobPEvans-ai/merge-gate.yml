@@ -20,6 +20,7 @@ merge_gate:
       repos:
         - .agents
         - .github
+        - ai-assistant-instructions
         - claude-code-plugins
         - merge-flow-fixture
         - merge-flow-fixture-consumer

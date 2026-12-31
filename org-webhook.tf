@@ -14,7 +14,7 @@ resource "github_organization_webhook" "hermes_pr_review" {
 
 resource "github_organization_webhook" "event_queue" {
   count  = var.dryvist_org_extras && var.event_queue_webhook_enabled ? 1 : 0
-  events = ["check_run", "pull_request"]
+  events = ["check_suite", "pull_request"]
 
   configuration {
     url          = jsondecode(data.vault_kv_secret_v2.event_queue_intake_config[0].data_json).function_url

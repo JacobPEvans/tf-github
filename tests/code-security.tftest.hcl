@@ -226,31 +226,30 @@ run "ruleset_bypass_overrides_keep_shared_and_app_actors_separate" {
 
   assert {
     condition = (
-      length(github_organization_ruleset.code_scanning[0].bypass_actors) == 0 &&
-      length(github_organization_ruleset.org_gitflow_base.bypass_actors) == 0 &&
-      length(github_organization_ruleset.required_signatures.bypass_actors) == 0 &&
-      length(github_organization_ruleset.required_signatures_protected_branches.bypass_actors) == 0 &&
-      length(github_organization_ruleset.ai_review[0].bypass_actors) == 1 &&
-      github_organization_ruleset.ai_review[0].bypass_actors[0].actor_type == "OrganizationAdmin" &&
-      github_organization_ruleset.ai_review[0].bypass_actors[0].actor_id == null &&
-      github_organization_ruleset.ai_review[0].bypass_actors[0].bypass_mode == "pull_request" &&
+      alltrue([
+        for actors in [
+          github_organization_ruleset.code_scanning[0].bypass_actors,
+          github_organization_ruleset.org_gitflow_base.bypass_actors,
+          github_organization_ruleset.required_signatures.bypass_actors,
+          github_organization_ruleset.required_signatures_protected_branches.bypass_actors,
+          jsondecode(restapi_object.org_upstream_fork_protection[0].data).bypass_actors,
+        ] : [for actor in actors : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"] == [for id in local.rulesets_defaults.universal_bypass_app_ids : "Integration:${id}:pull_request"]
+      ]) &&
       toset([for actor in github_organization_ruleset.conventions[0].bypass_actors : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"]) == toset([for actor in local.universal_bypass_actors : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"]) &&
       toset([for actor in github_organization_ruleset.markdown_lint[0].bypass_actors : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"]) == toset([for actor in local.universal_bypass_actors : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"])
     )
-    error_message = "Per-ruleset overrides must support empty and administrators-only actors while unlisted rulesets keep shared bypass actors."
+    error_message = "A ruleset listed in no_admins must let only the shared Apps bypass, while unlisted rulesets keep all shared bypass actors."
   }
 
   assert {
     condition = (
-      length(github_organization_ruleset.org_branch_write_restriction.bypass_actors) == 1 &&
+      length(github_organization_ruleset.org_branch_write_restriction.bypass_actors) == 1 + length(local.rulesets_defaults.universal_bypass_app_ids) &&
       github_organization_ruleset.org_branch_write_restriction.bypass_actors[0].actor_id == 1 &&
       github_organization_ruleset.org_branch_write_restriction.bypass_actors[0].actor_type == "Integration" &&
       github_organization_ruleset.org_branch_write_restriction.bypass_actors[0].bypass_mode == "always" &&
-      can(tolist(jsondecode(restapi_object.org_upstream_fork_protection[0].data).bypass_actors)) &&
-      try(length(tolist(jsondecode(restapi_object.org_upstream_fork_protection[0].data).bypass_actors)), -1) == 0 &&
-      toset([for actor in local.app_bypass_actors.docs_publisher : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"]) == toset(["Integration:2:pull_request", "Integration:3:pull_request"]) &&
-      toset([for actor in jsondecode(restapi_object.org_review_gate.data).bypass_actors : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"]) == toset(["OrganizationAdmin:0:pull_request", "Integration:2:pull_request"])
+      toset([for actor in local.app_bypass_actors.docs_publisher : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"]) == toset(concat(["Integration:2:pull_request", "Integration:3:pull_request"], [for id in local.rulesets_defaults.universal_bypass_app_ids : "Integration:${id}:pull_request"])) &&
+      toset([for actor in jsondecode(restapi_object.org_review_gate.data).bypass_actors : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"]) == toset(concat(["OrganizationAdmin:0:pull_request", "Integration:2:pull_request"], [for id in local.rulesets_defaults.universal_bypass_app_ids : "Integration:${id}:pull_request"]))
     )
-    error_message = "Ruleset-specific bypasses must keep their own Apps, encode empty REST actors as a list, and omit universal Apps."
+    error_message = "Ruleset-specific bypasses must keep their own Apps and the shared Apps."
   }
 }
