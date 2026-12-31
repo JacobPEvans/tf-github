@@ -37,7 +37,7 @@ resource "restapi_object" "org_branch_protection" {
     name          = "org-branch-protection"
     target        = "branch"
     enforcement   = var.org_branch_protection_enforcement
-    bypass_actors = local.trunk_based_config.enabled ? local.trunk_based_bypass_actors : local.protected_signature_bypass_actors
+    bypass_actors = local.protected_signature_bypass_actors
     conditions = {
       ref_name = {
         include = ["~DEFAULT_BRANCH"]

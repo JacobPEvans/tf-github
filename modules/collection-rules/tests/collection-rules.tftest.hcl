@@ -7,6 +7,7 @@ run "collection_prefix_and_default_rules" {
   variables {
     github_owner     = "example-org"
     repository_names = ["ansible-collection-x", "ansible-other"]
+    bypass_app_ids   = [7]
   }
 
   assert {
@@ -45,9 +46,10 @@ run "collection_prefix_and_default_rules" {
       !github_organization_ruleset.main.rules[0].required_status_checks[0].strict_required_status_checks_policy &&
       length(github_organization_ruleset.main.rules[0].required_status_checks[0].required_check) == 1 &&
       one(github_organization_ruleset.main.rules[0].required_status_checks[0].required_check).context == "collection-ci" &&
-      length(github_organization_ruleset.main.bypass_actors) == 0
+      one(github_organization_ruleset.main.bypass_actors).actor_id == 7 &&
+      one(github_organization_ruleset.main.bypass_actors).bypass_mode == "pull_request"
     )
-    error_message = "Main must require signed linear commits and collection-ci without requiring an up-to-date branch, block deletion/force-push, and have no bypass."
+    error_message = "Main must require signed linear commits and collection-ci without requiring an up-to-date branch, block deletion/force-push, and let only the given App bypass by pull request."
   }
 
   assert {
@@ -59,9 +61,9 @@ run "collection_prefix_and_default_rules" {
       output.main_pull_request.rules[0].type == "pull_request" &&
       tolist(output.main_pull_request.rules[0].parameters.allowed_merge_methods) == tolist(["squash"]) &&
       output.main_pull_request.rules[0].parameters.required_approving_review_count == 0 &&
-      length(output.main_pull_request.bypass_actors) == 0
+      jsonencode(output.main_pull_request.bypass_actors) == jsonencode(github_organization_ruleset.main.bypass_actors)
     )
-    error_message = "Main must require pull requests and allow squash only with no bypass."
+    error_message = "Main must require pull requests and allow squash only, with the same bypass as main."
   }
 
   assert {
