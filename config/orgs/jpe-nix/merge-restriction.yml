@@ -1,10 +1,8 @@
-# Every default branch accepts updates only through pull requests merged by the
-# GitHub Apps in the merge_bypass_app_ids workspace variable or an administrator.
+# Who may update a default branch: see rulesets-default-branch-merge-restriction.tf.
 enforcement: active
 repos:
   - "~ALL"
 exempt_release_app: true
-# The hosted Renovate App merges its own pull requests here; the PR Reconcile sweep merges with jacobpevans-claude.
+# The hosted Renovate App merges its own pull requests here.
 exempt_app_ids:
   - 2740
-  - 2956476

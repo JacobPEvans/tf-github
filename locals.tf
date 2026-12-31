@@ -26,20 +26,10 @@ locals {
       bypass_mode = "pull_request"
     }],
   )
-  trunk_based_bypass_actors = [
-    for actor in local.universal_bypass_actors : actor
-    if actor.actor_type == "OrganizationAdmin"
-  ]
-  ruleset_bypass_actors = merge(
-    {
-      for name in try(local.ruleset_bypass_config.none, []) :
-      name => slice(local.universal_bypass_actors, 0, 0)
-    },
-    {
-      for name in try(local.ruleset_bypass_config.admins, []) :
-      name => local.trunk_based_bypass_actors
-    },
-  )
+  ruleset_bypass_actors = {
+    for name in try(local.ruleset_bypass_config.no_admins, []) :
+    name => [for actor in local.universal_bypass_actors : actor if actor.actor_type == "Integration"]
+  }
   # GitHub returns the administrators first, then the Apps by number. The same
   # order here keeps the next plan empty.
   app_bypass_actors = {
@@ -110,6 +100,8 @@ locals {
     repos = []
   })
   merge_restriction_exempt_app_ids = toset(concat(
+    local.rulesets_defaults.universal_bypass_app_ids,
+    local.rulesets_defaults.merge_exempt_app_ids,
     try(local.merge_restriction_config.exempt_release_app, false) ? local.release_app_ids : [],
     try(local.merge_restriction_config.exempt_app_ids, []),
   ))

@@ -36,7 +36,7 @@ resource "github_organization_ruleset" "branch_creation" {
 }
 
 # Trunk rules on main: PRs with squash only, required checks, signatures and
-# linear history. Empty bypass_actors leaves this non-bypassable.
+# linear history. Only the Apps in bypass_app_ids may merge past them.
 resource "github_organization_ruleset" "main" {
   name        = "collection-main"
   target      = "branch"
@@ -67,6 +67,15 @@ resource "github_organization_ruleset" "main" {
       }
     }
   }
+
+  dynamic "bypass_actors" {
+    for_each = var.bypass_app_ids
+    content {
+      actor_id    = bypass_actors.value
+      actor_type  = "Integration"
+      bypass_mode = "pull_request"
+    }
+  }
 }
 
 # Pull requests are required on main and squash is the only permitted merge
@@ -78,10 +87,12 @@ resource "restapi_object" "main_pull_request" {
   ignore_changes_to = ["_links", "created_at", "id", "node_id", "source", "source_type", "updated_at"]
 
   data = jsonencode({
-    name          = "collection-main-pull-request"
-    target        = "branch"
-    enforcement   = "active"
-    bypass_actors = []
+    name        = "collection-main-pull-request"
+    target      = "branch"
+    enforcement = "active"
+    bypass_actors = [
+      for id in var.bypass_app_ids : { actor_id = id, actor_type = "Integration", bypass_mode = "pull_request" }
+    ]
     conditions = {
       ref_name = {
         include = ["refs/heads/main"]
