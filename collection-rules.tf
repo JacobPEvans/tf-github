@@ -9,6 +9,7 @@ module "collection_rules" {
 
   repository_names       = keys(local.managed_repos)
   github_owner           = local.org
+  bypass_app_ids         = local.rulesets_defaults.universal_bypass_app_ids
   repository_name_prefix = try(each.value.repository_name_prefix, "ansible-collection-")
   required_check_context = try(each.value.required_check_context, "collection-ci")
   semver_tag_pattern     = try(each.value.semver_tag_pattern, null)

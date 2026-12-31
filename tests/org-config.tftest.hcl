@@ -513,7 +513,7 @@ run "required_workflow_gates_follow_the_owner_config" {
   }
 }
 
-run "jpe_ansible_uses_trunk_defaults_and_admin_only_main_bypass" {
+run "jpe_ansible_uses_trunk_defaults_and_shared_main_bypass" {
   command = plan
 
   variables {
@@ -610,16 +610,10 @@ run "jpe_ansible_uses_trunk_defaults_and_admin_only_main_bypass" {
 
   assert {
     condition = (
-      length(jsondecode(restapi_object.org_branch_protection.data).bypass_actors) == 1 &&
-      jsondecode(restapi_object.org_branch_protection.data).bypass_actors[0].actor_type == "OrganizationAdmin" &&
-      jsondecode(restapi_object.org_branch_protection.data).bypass_actors[0].actor_id == null &&
-      jsondecode(restapi_object.org_branch_protection.data).bypass_actors[0].bypass_mode == "pull_request" &&
-      length([
-        for actor in jsondecode(restapi_object.org_branch_protection.data).bypass_actors : actor
-        if actor.actor_type == "Integration"
-      ]) == 0
+      toset([for actor in jsondecode(restapi_object.org_branch_protection.data).bypass_actors : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"]) ==
+      toset([for actor in local.universal_bypass_actors : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"])
     )
-    error_message = "The jpe-ansible default-branch ruleset may include only the human OrganizationAdmin pull-request bypass."
+    error_message = "The jpe-ansible default-branch ruleset may include only the shared pull-request bypass actors."
   }
 
   assert {
@@ -1459,13 +1453,12 @@ run "default_branch_merge_restriction_uses_owner_repos_and_bypass_apps" {
 
   assert {
     condition = (
-      length(github_organization_ruleset.org_default_branch_merge_restriction[0].bypass_actors) == 3 + length(local.universal_bypass_actors) &&
-      length([for actor in github_organization_ruleset.org_default_branch_merge_restriction[0].bypass_actors : actor if actor.actor_type == "Integration" && actor.bypass_mode == "pull_request"]) == 1 + length(local.rulesets_defaults.universal_bypass_app_ids) &&
-      toset([for actor in github_organization_ruleset.org_default_branch_merge_restriction[0].bypass_actors : actor.actor_id if actor.bypass_mode == "exempt"]) == toset([2, 3]) &&
-      toset([for actor in github_organization_ruleset.org_default_branch_merge_restriction[0].bypass_actors : actor.actor_id if actor.actor_type == "Integration"]) == toset(concat([1, 2, 3], local.rulesets_defaults.universal_bypass_app_ids)) &&
-      length([for actor in github_organization_ruleset.org_default_branch_merge_restriction[0].bypass_actors : actor if actor.actor_type == "OrganizationAdmin" && actor.actor_id == null && actor.bypass_mode == "pull_request"]) == 1
+      length(github_organization_ruleset.org_default_branch_merge_restriction[0].bypass_actors) == 5 + length(local.rulesets_defaults.universal_bypass_app_ids) &&
+      length([for actor in github_organization_ruleset.org_default_branch_merge_restriction[0].bypass_actors : actor if actor.actor_id == 1 && actor.bypass_mode == "pull_request"]) == 1 &&
+      toset([for actor in github_organization_ruleset.org_default_branch_merge_restriction[0].bypass_actors : actor.actor_id if actor.actor_type == "Integration" && actor.bypass_mode == "exempt"]) == toset(concat([2, 3, 2956476], local.rulesets_defaults.universal_bypass_app_ids)) &&
+      length([for actor in github_organization_ruleset.org_default_branch_merge_restriction[0].bypass_actors : actor if actor.actor_type == "OrganizationAdmin" && actor.actor_id == null && actor.bypass_mode == "exempt"]) == 1
     )
-    error_message = "The canary ruleset must exempt only the release app and the listed apps and let the other app and OrganizationAdmin bypass through pull requests only."
+    error_message = "The canary ruleset must exempt administrators, the shared Apps, the release App and the listed Apps, and let the other App bypass through pull requests only."
   }
 }
 

@@ -1,4 +1,6 @@
-# Restrict updates of selected default branches to the listed pull-request bypass actors.
+# Restrict updates of selected default branches to the listed bypass actors.
+# Administrators and the Apps in `universal_bypass_app_ids` and `merge_exempt_app_ids` of config/rulesets-defaults.yml
+# are exempt for every owner: this ruleset is never evaluated for them, and every other ruleset still is.
 # merge-restriction.yml may set `enforcement` (disabled, evaluate or active); the default is active.
 # With `exempt_release_app: true` the release App is never evaluated against this ruleset, so its auto-merge completes.
 # Apps in `exempt_app_ids` are exempt in the same way.
@@ -39,15 +41,8 @@ resource "github_organization_ruleset" "org_default_branch_merge_restriction" {
     }
   }
 
-  dynamic "bypass_actors" {
-    for_each = [
-      for actor in local.universal_bypass_actors : actor
-      if !contains(var.merge_bypass_app_ids, coalesce(actor.actor_id, 0))
-    ]
-    content {
-      actor_id    = bypass_actors.value.actor_id
-      actor_type  = bypass_actors.value.actor_type
-      bypass_mode = bypass_actors.value.bypass_mode
-    }
+  bypass_actors {
+    actor_type  = "OrganizationAdmin"
+    bypass_mode = "exempt"
   }
 }

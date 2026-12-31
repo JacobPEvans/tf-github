@@ -173,8 +173,8 @@ the org doesn't author — MIT LICENSE body, CODE_OF_CONDUCT, etc. — is fetche
 at apply time from a trustworthy upstream via `data "http"`, not committed as
 a local template. Shared pull-request actors are org admins and the Apps in
 `universal_bypass_app_ids` from `config/rulesets-defaults.yml`. Rulesets use
-them by default; `config/orgs/<github_owner>/ruleset-bypass.yml` can replace the
-shared list for named rulesets with no actors or admins only.
+them by default; `config/orgs/<github_owner>/ruleset-bypass.yml` names those
+that admins can't bypass.
 
 `private_repo_overrides` is read from the protected OpenBao KV v2 document at
 `secret/infrastructure/tofu-github/private-overrides` for orgs whose merge-gate config
