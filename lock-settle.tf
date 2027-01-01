@@ -10,7 +10,7 @@ resource "github_repository_environment" "lock_settle" {
 
   repository  = each.value
   environment = "lock-settle"
-  wait_timer  = 3 * 24 * 60
+  wait_timer  = var.lock_settle_wait_minutes
 
   # A repo that leaves the set keeps its environment.
   lifecycle {
