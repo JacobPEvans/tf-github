@@ -1,0 +1,5 @@
+# Who may update a default branch: see rulesets-default-branch-merge-restriction.tf.
+enforcement: active
+repos:
+  - "~ALL"
+exempt_release_app: true

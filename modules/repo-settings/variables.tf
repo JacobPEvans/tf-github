@@ -20,6 +20,12 @@ variable "homepage_url" {
   default     = null
 }
 
+variable "auto_init" {
+  description = "Whether a created repository starts with a first commit. False creates it empty, for a first push that brings its own history. Existing repositories ignore it."
+  type        = bool
+  default     = true
+}
+
 variable "is_template" {
   description = "Whether this repository can be used as a GitHub template repository."
   type        = bool
@@ -98,6 +104,12 @@ variable "allow_rebase_merge" {
   default     = false
 }
 
+variable "github_defaults" {
+  description = "Keep GitHub's own defaults for the wiki, the merge titles and Dependabot security updates. For a repository that Renovate does not cover."
+  type        = bool
+  default     = false
+}
+
 variable "allow_update_branch" {
   description = "Show the \"Update branch\" button on pull requests whose head is behind the base. Defaults to false."
   type        = bool
@@ -127,5 +139,16 @@ variable "actions_access_level" {
   validation {
     condition     = var.actions_access_level == null ? true : contains(["none", "user", "organization", "enterprise"], var.actions_access_level)
     error_message = "actions_access_level must be none, user, organization or enterprise."
+  }
+}
+
+variable "pages_build_type" {
+  description = "Optional GitHub Pages build type. \"workflow\" publishes from GitHub Actions. Unset leaves Pages unmanaged."
+  type        = string
+  default     = null
+
+  validation {
+    condition     = var.pages_build_type == null ? true : var.pages_build_type == "workflow"
+    error_message = "pages_build_type must be workflow when set."
   }
 }

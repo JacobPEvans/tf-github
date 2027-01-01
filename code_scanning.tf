@@ -1,9 +1,10 @@
-# CodeQL default setup on every public, unarchived, non-fork repo in the org.
+# CodeQL default setup on every public, unarchived, non-fork repo in the org, and
+# on a public fork that names its languages (`codeql_languages` in repos.yml).
 #
 # Free: code scanning on a public repo consumes no GHAS licence, and
 # runner_type = "standard" keeps the analysis on free GitHub-hosted runners.
-# The search query only returns public repos, so no private repo can enter the
-# set; a repo made private later drops out of it. Cost impact: $0.
+# Only public repos enter the set; a repo made private later drops out of it.
+# Cost impact: $0.
 #
 # The provider has no resource for this API yet (upstream PR #3315 is open;
 # latest release v6.13.0), so each repo's default-setup singleton is managed
@@ -15,22 +16,34 @@ data "github_repositories" "public_for_codeql" {
   query = "org:${local.org} archived:false fork:false is:public"
 }
 
+locals {
+  codeql_repos = setunion(data.github_repositories.public_for_codeql.names, [
+    for name, repo in local.repos : name
+    if can(repo.codeql_languages) && repo.visibility == "public" && !try(repo.archived, false)
+  ])
+
+  # Retained names keep the branch ruleset stable after a repository leaves the live public query.
+  codeql_ruleset_repos = setunion(
+    data.github_repositories.public_for_codeql.names,
+    toset(try(local.code_scanning_config.retained_repositories, [])),
+  )
+}
+
 import {
-  for_each = var.codeql_import_enabled ? toset(data.github_repositories.public_for_codeql.names) : toset([])
+  for_each = var.codeql_import_enabled ? local.codeql_repos : toset([])
   to       = restapi_object.codeql[each.value]
   id       = "/repos/${local.org}/${each.value}/code-scanning/default-setup"
 }
 
 resource "restapi_object" "codeql" {
-  for_each = toset(data.github_repositories.public_for_codeql.names)
+  for_each = local.codeql_repos
 
   path        = "/repos/${local.org}/${each.value}/code-scanning"
   object_id   = "default-setup"
   create_path = "/repos/${local.org}/${each.value}/code-scanning/default-setup"
 
-  create_method = "PATCH"
-  update_method = "PATCH"
-  # A repo leaving the set (archived, made private, a search gap) keeps its scanning; destroy is a read.
+  create_method  = "PATCH"
+  update_method  = "PATCH"
   destroy_method = "GET"
 
   # The API adds languages, schedule, threat_model and timestamps to the response.
@@ -42,14 +55,19 @@ resource "restapi_object" "codeql" {
     query_suite = "default"
     runner_type = "standard"
   }, try({ languages = local.repos[each.value].codeql_languages }, {})))
+
+  # A repo leaving the set (archived, renamed, made private, a search gap) keeps its scanning.
+  lifecycle {
+    destroy = false
+  }
 }
 
 # Require CodeQL on merge targets only. Default setup scans the default branch
 # and protected branches, so these refs cover trunk and git-flow merge targets.
-# Reuse the live public-repository set above; private, archived, and forked repos
-# never receive a rule whose CodeQL analysis may not report.
+# Use public repositories and explicitly retained names; private, archived, and
+# forked live repositories never enter the set through the query.
 resource "github_organization_ruleset" "code_scanning" {
-  count = length(data.github_repositories.public_for_codeql.names) > 0 ? 1 : 0
+  count = length(local.codeql_ruleset_repos) > 0 ? 1 : 0
 
   name        = "org-code-scanning"
   target      = "branch"
@@ -62,7 +80,7 @@ resource "github_organization_ruleset" "code_scanning" {
     }
 
     repository_name {
-      include = sort(data.github_repositories.public_for_codeql.names)
+      include = sort(local.codeql_ruleset_repos)
       exclude = []
     }
   }
@@ -78,7 +96,7 @@ resource "github_organization_ruleset" "code_scanning" {
   }
 
   dynamic "bypass_actors" {
-    for_each = local.universal_bypass_actors
+    for_each = try(local.ruleset_bypass_actors["code_scanning"], local.universal_bypass_actors)
     content {
       actor_id    = bypass_actors.value.actor_id
       actor_type  = bypass_actors.value.actor_type

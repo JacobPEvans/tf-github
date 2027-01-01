@@ -1,0 +1,5 @@
+runner_groups:
+  - name: runners-public
+    id: 7
+    visibility: selected
+    allows_public_repositories: false

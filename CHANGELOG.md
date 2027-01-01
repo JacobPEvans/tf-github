@@ -6,6 +6,88 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Releases are automated via release-please from Conventional Commits.
 
+## [1.158.0](https://github.com/JacobPEvans/tf-github/compare/v1.157.0...v1.158.0) (2027-01-01)
+
+
+### Features
+
+* **ci:** call the shared agent workflows at v4 ([#907](https://github.com/JacobPEvans/tf-github/issues/907)) ([494424f](https://github.com/JacobPEvans/tf-github/commit/494424f0bfde48b972424a3172be551c780f3843))
+* **groups:** classify ungrouped telemetry packs ([#923](https://github.com/JacobPEvans/tf-github/issues/923)) ([9dd3ecd](https://github.com/JacobPEvans/tf-github/commit/9dd3ecd3e251ad51a3bf6a633642b91bfefe1ff2))
+* **merge-gate:** require the AI Merge Gate on the automation test repository ([#881](https://github.com/JacobPEvans/tf-github/issues/881)) ([18c625f](https://github.com/JacobPEvans/tf-github/commit/18c625fcf5f938ffeb499c36f90264062b6de508))
+* **merge-gate:** require the dashboard validation in grafana-dashboards ([#888](https://github.com/JacobPEvans/tf-github/issues/888)) ([70e2ce8](https://github.com/JacobPEvans/tf-github/commit/70e2ce81db6e937d7edc9750ef5bde52024300e2))
+* **merge-gate:** require the gate on the group repositories ([#906](https://github.com/JacobPEvans/tf-github/issues/906)) ([a6ae403](https://github.com/JacobPEvans/tf-github/commit/a6ae4039254afb4426d8f825108e1ad2f9cfb3ba))
+* **merge-gate:** require the unit tests in .github-ai ([#894](https://github.com/JacobPEvans/tf-github/issues/894)) ([673260e](https://github.com/JacobPEvans/tf-github/commit/673260ef0768eef07cda21097e15bb93b5558944))
+* **pr-reconcile:** sweep three more owners ([#932](https://github.com/JacobPEvans/tf-github/issues/932)) ([9f1d6d4](https://github.com/JacobPEvans/tf-github/commit/9f1d6d40d826de2763b19d10c6253aab01931b17))
+* **repos:** add the collection repository for Qdrant ([#901](https://github.com/JacobPEvans/tf-github/issues/901)) ([ff3d2d8](https://github.com/JacobPEvans/tf-github/commit/ff3d2d8139f06fdd5dd3b216ec7adb933462c737))
+* **repos:** add the empty group repositories of jpe-ansible ([#900](https://github.com/JacobPEvans/tf-github/issues/900)) ([5be9aea](https://github.com/JacobPEvans/tf-github/commit/5be9aeab401f4d07194c349f78a9ffa679fc7d7f))
+* **repos:** add the template repository for OpenBao plugins ([#940](https://github.com/JacobPEvans/tf-github/issues/940)) ([802c397](https://github.com/JacobPEvans/tf-github/commit/802c39710d9da84005fd59fb7a326488b04b0608))
+* **repos:** archive the benchmark fork ([#937](https://github.com/JacobPEvans/tf-github/issues/937)) ([10bab0b](https://github.com/JacobPEvans/tf-github/commit/10bab0bf008cb36fbfeb3051595b1227a11c6f01))
+* **repos:** create jpe-opentofu/tf-agents ([#911](https://github.com/JacobPEvans/tf-github/issues/911)) ([987ba04](https://github.com/JacobPEvans/tf-github/commit/987ba04e5f9407ddcd119f5a5162d8ee3cfa443c))
+* **repos:** create jpe-opentofu/tf-hermes ([#936](https://github.com/JacobPEvans/tf-github/issues/936)) ([0de9764](https://github.com/JacobPEvans/tf-github/commit/0de9764e4b00b730a4186eedd0fe67b5cbdba391))
+* **repos:** declare repo-graph and manage Pages build type ([#892](https://github.com/JacobPEvans/tf-github/issues/892)) ([a64edaa](https://github.com/JacobPEvans/tf-github/commit/a64edaa69efd05dad849bbbfbd58a16295c513d2))
+* **repos:** declare the ansible-collection-ai-trader repository ([#879](https://github.com/JacobPEvans/tf-github/issues/879)) ([f917db5](https://github.com/JacobPEvans/tf-github/commit/f917db587eff0145dd08daa8257b0b2a1775ad1e))
+* **repos:** declare the ansible-collection-audiobookshelf repository ([#931](https://github.com/JacobPEvans/tf-github/issues/931)) ([16450ef](https://github.com/JacobPEvans/tf-github/commit/16450ef0e71109912c17ae67babed2f39e6a5d0f))
+* **repos:** declare the ansible-collection-storage repository ([#913](https://github.com/JacobPEvans/tf-github/issues/913)) ([49d85b8](https://github.com/JacobPEvans/tf-github/commit/49d85b85e6a5c54fcb939edbdcd3d6ea73af984a))
+* **repos:** declare the kometa and tautulli collection repositories ([#935](https://github.com/JacobPEvans/tf-github/issues/935)) ([fcb5e83](https://github.com/JacobPEvans/tf-github/commit/fcb5e839e0951976ed9cd32ecfbea16af740f576))
+* **repos:** declare the Proxmox collection repository ([#889](https://github.com/JacobPEvans/tf-github/issues/889)) ([af6ab7e](https://github.com/JacobPEvans/tf-github/commit/af6ab7e794bcdc93f95e88c041ac64273c4495c0))
+* **repos:** declare the servarr and media-server collections ([#925](https://github.com/JacobPEvans/tf-github/issues/925)) ([9209855](https://github.com/JacobPEvans/tf-github/commit/9209855eeb3135fea871fe8e57d18c451889e7f0))
+* **repos:** declare the WhenAIReset collector pack ([#921](https://github.com/JacobPEvans/tf-github/issues/921)) ([a4df3d7](https://github.com/JacobPEvans/tf-github/commit/a4df3d7425705bfde138114710fc44eb38fcbd01))
+* **repos:** give every public repository exactly one group topic ([#915](https://github.com/JacobPEvans/tf-github/issues/915)) ([01868c4](https://github.com/JacobPEvans/tf-github/commit/01868c4dd009df768e0eee7ed16a342f59a638a7))
+* **repos:** give every repository the topics of its group ([#909](https://github.com/JacobPEvans/tf-github/issues/909)) ([5561e96](https://github.com/JacobPEvans/tf-github/commit/5561e96e0b405a9a1b8c5691a03ddc4072e1516c))
+* **repos:** keep live settings when a repository leaves the configuration ([#873](https://github.com/JacobPEvans/tf-github/issues/873)) ([9a718ac](https://github.com/JacobPEvans/tf-github/commit/9a718ac7d61be86aa580870bbfe5a018023a38e8))
+* **repos:** let a repository keep GitHub's own defaults ([#945](https://github.com/JacobPEvans/tf-github/issues/945)) ([0a6e926](https://github.com/JacobPEvans/tf-github/commit/0a6e9269753b884c483b73331280b8e2c53783bb))
+* **repos:** publish the ansible-collection-audiobookshelf repository ([#934](https://github.com/JacobPEvans/tf-github/issues/934)) ([faa1bbc](https://github.com/JacobPEvans/tf-github/commit/faa1bbc256f8d5dba4ccfbb5319497ab2171b4b8))
+* **repos:** read private repository settings for jpe-ansible and jpe-opentofu ([#890](https://github.com/JacobPEvans/tf-github/issues/890)) ([a4829d1](https://github.com/JacobPEvans/tf-github/commit/a4829d19ed86c39a983f45242676391dcdf97192))
+* **repos:** rename .agents to agent-skills in six organizations ([#876](https://github.com/JacobPEvans/tf-github/issues/876)) ([b1d6e5b](https://github.com/JacobPEvans/tf-github/commit/b1d6e5b1b9cd3b7567a307e12d8015be8f556d45))
+* **repos:** rename the business repository and archive an empty one ([#902](https://github.com/JacobPEvans/tf-github/issues/902)) ([31d97a1](https://github.com/JacobPEvans/tf-github/commit/31d97a1bd0c862e0dcc826fc2d0b4376a4db0023))
+* **repos:** rename the productivity repository to its group name ([#903](https://github.com/JacobPEvans/tf-github/issues/903)) ([828b652](https://github.com/JacobPEvans/tf-github/commit/828b652ebc3d191336f9f61b7c6513520128d726))
+* **repos:** rename this repository to tf-github ([#944](https://github.com/JacobPEvans/tf-github/issues/944)) ([bc50b43](https://github.com/JacobPEvans/tf-github/commit/bc50b43183977ac88c9b7615569ef83c28d57535))
+* **rulesets:** cover every repository with the merge restriction ([#912](https://github.com/JacobPEvans/tf-github/issues/912)) ([24538a7](https://github.com/JacobPEvans/tf-github/commit/24538a719497dbf87d435ee4459420f3a4d33bb8))
+* **rulesets:** extend the merge-App restriction to two repositories and declare the AI-Trader collection ([#877](https://github.com/JacobPEvans/tf-github/issues/877)) ([1d56a66](https://github.com/JacobPEvans/tf-github/commit/1d56a669ddfc8cde773dd7987d601d81ace8ccc3))
+* **rulesets:** let an organization narrow the shared bypass list per ruleset ([#929](https://github.com/JacobPEvans/tf-github/issues/929)) ([9f7c945](https://github.com/JacobPEvans/tf-github/commit/9f7c945485322b26ab87db98a5440310e2fb282a))
+* **rulesets:** let both Claude Apps merge for every owner ([#942](https://github.com/JacobPEvans/tf-github/issues/942)) ([fc03b0c](https://github.com/JacobPEvans/tf-github/commit/fc03b0c45c410bcc8c6327ebd6d031424bb047c1))
+* **rulesets:** let further apps merge past the merge restriction ([#916](https://github.com/JacobPEvans/tf-github/issues/916)) ([e975aad](https://github.com/JacobPEvans/tf-github/commit/e975aadf454afb212d714757ac26454f43042da3))
+* **rulesets:** let the reconcile sweep merge past the merge restriction ([#938](https://github.com/JacobPEvans/tf-github/issues/938)) ([f333064](https://github.com/JacobPEvans/tf-github/commit/f33306471a4023d8b5b5ca7d0ec01693b161ac5a))
+* **rulesets:** let the release App be exempt from the merge restriction ([#893](https://github.com/JacobPEvans/tf-github/issues/893)) ([e0e3fe8](https://github.com/JacobPEvans/tf-github/commit/e0e3fe8a0d715a6e8c6a12d424620341b9a6edd9))
+* **rulesets:** remove the paid Copilot review rule ([#905](https://github.com/JacobPEvans/tf-github/issues/905)) ([e3416f1](https://github.com/JacobPEvans/tf-github/commit/e3416f15a7c5d25fde046768797c9da7142979b7))
+* **rulesets:** require the Merge Gate on three more repositories ([#941](https://github.com/JacobPEvans/tf-github/issues/941)) ([013750f](https://github.com/JacobPEvans/tf-github/commit/013750fe2fe40b784ca6b2284f5581648aff16ed))
+* **rulesets:** restrict default-branch merges of six more repositories to the merge Apps ([#891](https://github.com/JacobPEvans/tf-github/issues/891)) ([38e63a0](https://github.com/JacobPEvans/tf-github/commit/38e63a0204696cb3e19b9529411daaa3af91faa4))
+* **runner-groups:** declare the private runner group of jpe-private ([#919](https://github.com/JacobPEvans/tf-github/issues/919)) ([94e3c02](https://github.com/JacobPEvans/tf-github/commit/94e3c02968a099602138ea93e1f07a2f6a12d5a4))
+* **runner-groups:** declare the private runner groups of jpe-opentofu and jpe-ai-agents ([#920](https://github.com/JacobPEvans/tf-github/issues/920)) ([70099cf](https://github.com/JacobPEvans/tf-github/commit/70099cf341853ea97e94950c6d5e96100c69c964))
+* **runner-groups:** let public repositories use the public runner group ([#884](https://github.com/JacobPEvans/tf-github/issues/884)) ([0f183c5](https://github.com/JacobPEvans/tf-github/commit/0f183c5d01a85a61b0d1dfb9d804ccb60e44f6bf))
+* **security:** scan a public fork that names its languages ([#910](https://github.com/JacobPEvans/tf-github/issues/910)) ([99390b4](https://github.com/JacobPEvans/tf-github/commit/99390b418f88a6408410bd483ae38fdc27fae6b5))
+
+
+### Bug Fixes
+
+* **collections:** name the required collection check as GitHub reports it ([#918](https://github.com/JacobPEvans/tf-github/issues/918)) ([d951211](https://github.com/JacobPEvans/tf-github/commit/d95121158154f34dfa52268783720cdf71ab7b63))
+* **config:** drop the archive and the template repository from jpe-cribl ([#880](https://github.com/JacobPEvans/tf-github/issues/880)) ([8eb2189](https://github.com/JacobPEvans/tf-github/commit/8eb218918e2c6a8f84d68ce506a335ff7a93b166))
+* **config:** let the power pack leave jpe-cribl ([#875](https://github.com/JacobPEvans/tf-github/issues/875)) ([700e2a1](https://github.com/JacobPEvans/tf-github/commit/700e2a1fa188a00b38a259c91f1a60cb05341a03))
+* **dryvist:** list only the repositories dryvist has ([#899](https://github.com/JacobPEvans/tf-github/issues/899)) ([cd766e9](https://github.com/JacobPEvans/tf-github/commit/cd766e9096f03ef349e549684bc1ce43480b8d77))
+* **gitflow:** keep branches when a repository leaves the configuration ([#883](https://github.com/JacobPEvans/tf-github/issues/883)) ([18314c8](https://github.com/JacobPEvans/tf-github/commit/18314c8fc804aed3c1f578a369b17a135aceb0c0))
+* **jpe-ansible:** keep develop as the default branch of five repositories ([#917](https://github.com/JacobPEvans/tf-github/issues/917)) ([21886bd](https://github.com/JacobPEvans/tf-github/commit/21886bd2e0635c63d4de697a23440ada600af129))
+* **jpe-ansible:** require the check name the collections report ([d951211](https://github.com/JacobPEvans/tf-github/commit/d95121158154f34dfa52268783720cdf71ab7b63))
+* **jpe-cribl:** leave six packs without a group ([#924](https://github.com/JacobPEvans/tf-github/issues/924)) ([72e7be9](https://github.com/JacobPEvans/tf-github/commit/72e7be9068723c4d7960bb91414261f24fbb0a8a))
+* **jpe-cribl:** state runner group access and retained ruleset targets ([#922](https://github.com/JacobPEvans/tf-github/issues/922)) ([a032847](https://github.com/JacobPEvans/tf-github/commit/a0328475b218471f526b03a3e4e381af76c97d7d))
+* **pr-reconcile:** sweep eight organizations ([#885](https://github.com/JacobPEvans/tf-github/issues/885)) ([67c7564](https://github.com/JacobPEvans/tf-github/commit/67c7564e39d7d07d46561a7b2608dc82cd64d374))
+* **repos:** declare the topics of python-template ([#926](https://github.com/JacobPEvans/tf-github/issues/926)) ([3d9a0bb](https://github.com/JacobPEvans/tf-github/commit/3d9a0bb9b647a4683b6d715669697a52cb445216))
+* **repos:** remove the ansible-collection-ai-trader declaration ([#878](https://github.com/JacobPEvans/tf-github/issues/878)) ([f0d8c55](https://github.com/JacobPEvans/tf-github/commit/f0d8c55d2051fb31c9fb308fbe4ba9063bacbcaf))
+* **repos:** remove two collection declarations ([#927](https://github.com/JacobPEvans/tf-github/issues/927)) ([477bc84](https://github.com/JacobPEvans/tf-github/commit/477bc84286ae6db9ae850ded5b8a4f03067ef864))
+* **repos:** stop managing the default branch of an archived repository ([#928](https://github.com/JacobPEvans/tf-github/issues/928)) ([6056e9c](https://github.com/JacobPEvans/tf-github/commit/6056e9c8561e4e1e13f23c54403a13452f9f631e))
+* **rulesets:** declare exceptions the way GitHub returns them ([#898](https://github.com/JacobPEvans/tf-github/issues/898)) ([624d6a1](https://github.com/JacobPEvans/tf-github/commit/624d6a137678c48fb6dca9a6d0d9d890ea935964))
+* **rulesets:** declare the Copilot review ruleset as disabled ([#930](https://github.com/JacobPEvans/tf-github/issues/930)) ([807506d](https://github.com/JacobPEvans/tf-github/commit/807506d381d5c6955032a369970df281ea1af664))
+* **rulesets:** exempt the release App from the merge restriction in four more organizations ([#895](https://github.com/JacobPEvans/tf-github/issues/895)) ([379327f](https://github.com/JacobPEvans/tf-github/commit/379327f0ad94849a49b8ec02aa0bad8a0e172095))
+* **rulesets:** give trunk-based owners the shared default-branch condition ([#943](https://github.com/JacobPEvans/tf-github/issues/943)) ([d9db5eb](https://github.com/JacobPEvans/tf-github/commit/d9db5eb903db90a40960bf613e3b13dcd378029c))
+* **rulesets:** let ansible-collection-audiobookshelf take its first content ([#933](https://github.com/JacobPEvans/tf-github/issues/933)) ([9cfb7c2](https://github.com/JacobPEvans/tf-github/commit/9cfb7c20b25dd97fd19473b3da6c1416a0ee601a))
+* **rulesets:** remove the inherited CI canary ([#882](https://github.com/JacobPEvans/tf-github/issues/882)) ([fcd1dd5](https://github.com/JacobPEvans/tf-github/commit/fcd1dd5734cc56b81263965b6586cbdbbf713d22))
+* **runner-groups:** keep the public group closed in one organization ([#897](https://github.com/JacobPEvans/tf-github/issues/897)) ([ab1e43a](https://github.com/JacobPEvans/tf-github/commit/ab1e43a1ec58d8fbe3d5a28933c909502f5155ff))
+* **webhook:** send check_suite events to the event queue ([#939](https://github.com/JacobPEvans/tf-github/issues/939)) ([43e453e](https://github.com/JacobPEvans/tf-github/commit/43e453e4f091e700569341c3aece38fdbf2686db))
+
+
+### Performance
+
+* **provider:** read GitHub objects side by side ([#946](https://github.com/JacobPEvans/tf-github/issues/946)) ([2169e61](https://github.com/JacobPEvans/tf-github/commit/2169e616893be2ae1c74ac234ddff918f6e68ab8))
+
 ## [1.157.0](https://github.com/JacobPEvans/tofu-github/compare/v1.156.0...v1.157.0) (2026-12-20)
 
 

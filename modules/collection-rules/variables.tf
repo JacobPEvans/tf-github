@@ -54,6 +54,12 @@ variable "excluded_repos" {
   default     = []
 }
 
+variable "bypass_app_ids" {
+  description = "GitHub Apps that may merge a pull request past the rules of main."
+  type        = list(number)
+  default     = []
+}
+
 variable "github_owner" {
   description = "Organization that owns the rulesets."
   type        = string

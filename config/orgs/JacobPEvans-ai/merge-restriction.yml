@@ -1,5 +1,5 @@
-# Repositories whose default branch accepts updates only through pull requests
-# merged by the GitHub Apps in the merge_bypass_app_ids workspace variable.
+# Who may update a default branch: see rulesets-default-branch-merge-restriction.tf.
 enforcement: active
 repos:
-  - merge-flow-fixture
+  - "~ALL"
+exempt_release_app: true

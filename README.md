@@ -1,4 +1,4 @@
-# tofu-github
+# tf-github
 
 OpenTofu-managed GitHub **organization governance** for the organization
 selected by each workspace. Each organization uses the same root with its own
@@ -31,7 +31,6 @@ once, and each workspace selects one organization and its own configuration.
 | Enterprise-level required workflow | [Git-flow main-source gate](#git-flow-main-source-gate) | Attached outside this root |
 | `restapi_object.org_upstream_fork_protection` | Upstream-fork branch ruleset | `upstream-forks.tf` |
 | `github_organization_ruleset.org_merge_gate` | Required Merge Gate checks | `merge-gate.tf` |
-| `github_organization_ruleset.org_copilot_review` | Explicit Copilot review targets | `copilot-review.tf` |
 | `github_actions_organization_permissions.org` | Allowed Actions and SHA policy | `actions.tf` |
 | `github_actions_organization_workflow_permissions.org` | Default `GITHUB_TOKEN` permissions | `actions.tf` |
 | `module.repo_settings` | Repository settings | `repos.tf`, `modules/repo-settings/main.tf` |
@@ -50,8 +49,8 @@ The selected `config/orgs/<github_owner>/ai-untrusted.yml` defaults
 `all_public` to true and opts managed repos into lower-trust AI sandbox
 access only while live-enumerated, live-public and live-unarchived;
 repos.yml is never a fallback. `repos` adds names when `all_public` is
-false; `exclude` removes names from either selection. Private and archived
-repos never get the property.
+false; `exclude` removes names from either selection. Every other unarchived
+repo, private or not, gets `false`. An archived repo keeps its live value.
 
 ### Push protection
 
@@ -172,9 +171,10 @@ the central label file named in `config/central.yml` by `data.tf` and
 applied by `labels.tf`; label sets are not stored in `config/`. Canonical text
 the org doesn't author — MIT LICENSE body, CODE_OF_CONDUCT, etc. — is fetched
 at apply time from a trustworthy upstream via `data "http"`, not committed as
-a local template. Org admins and the `universal_bypass_app_ids` list in
-`config/rulesets-defaults.yml` get pull-request bypass on every managed
-branch ruleset, declared once as `local.universal_bypass_actors`.
+a local template. Shared pull-request actors are org admins and the Apps in
+`universal_bypass_app_ids` from `config/rulesets-defaults.yml`. Rulesets use
+them by default; `config/orgs/<github_owner>/ruleset-bypass.yml` names those
+that admins can't bypass.
 
 `private_repo_overrides` is read from the protected OpenBao KV v2 document at
 `secret/infrastructure/tofu-github/private-overrides` for orgs whose merge-gate config
@@ -184,13 +184,13 @@ key.
 
 ## Installation
 
-- **OpenTofu** (>= 1.11; local pin 1.12.2 in `.opentofu-version`) and the
+- **OpenTofu** (>= 1.12; local pin 1.12.2 in `.opentofu-version`) and the
   `integrations/github` provider, pinned in `versions.tf`. Dev shell via
   direnv:
 
   ```bash
-  git clone git@github.com:dryvist/tofu-github.git
-  cd tofu-github && direnv allow   # provides tofu, sops, linters
+  git clone git@github.com:JacobPEvans/tf-github.git
+  cd tf-github && direnv allow   # provides tofu, sops, linters
   ```
 
 - **A reachable Terrakube workspace.** State, locking, and remote
@@ -236,8 +236,8 @@ tofu init -backend=false && tofu validate
 
 A repository created or renamed in an apply gets its custom properties,
 merge queue ruleset, and `revert-delay` and `release-settle` environments on
-the next apply. Archiving or removing one needs a `removed` block for its
-`ci_gate`, `gitflow`, `merge_tier` and `release_settle` addresses.
+the next apply. One that is archived, transferred or removed from the
+configuration leaves the state with its live settings unchanged.
 
 ---
 

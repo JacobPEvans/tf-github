@@ -40,3 +40,25 @@ run "rebase_merge_on_when_the_org_turns_it_on" {
     error_message = "allow_rebase_merge = true must turn rebase merging on."
   }
 }
+
+run "github_defaults_keeps_titles_wiki_and_security_updates" {
+  command = plan
+
+  variables {
+    name            = "repo-without-renovate"
+    description     = "Repository that Renovate does not cover"
+    visibility      = "private"
+    github_defaults = true
+  }
+
+  assert {
+    condition = (
+      github_repository.this.has_wiki &&
+      github_repository.this.squash_merge_commit_title == "COMMIT_OR_PR_TITLE" &&
+      github_repository.this.merge_commit_title == "MERGE_MESSAGE" &&
+      github_repository.this.merge_commit_message == "PR_TITLE" &&
+      github_repository_dependabot_security_updates.this[0].enabled
+    )
+    error_message = "github_defaults must keep GitHub's own wiki, merge titles and Dependabot security updates."
+  }
+}

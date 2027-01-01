@@ -17,7 +17,7 @@ mock_provider "github" {
 
   mock_data "github_repositories" {
     defaults = {
-      names = ["sample"]
+      names = ["ansible-media"]
     }
   }
 
@@ -155,5 +155,101 @@ run "zero_configuration_id_manages_nothing" {
   assert {
     condition     = length(restapi_object.code_security_attach) == 0 && length(restapi_object.code_security_default) == 0
     error_message = "A zero configuration id must leave code security configurations unmanaged."
+  }
+}
+
+run "codeql_covers_a_public_repo_that_names_its_languages" {
+  command = plan
+
+  # The test framework cannot import, and other resources of a real owner do.
+  plan_options {
+    target = [restapi_object.codeql]
+  }
+
+  variables {
+    github_owner              = "jpe-opentofu"
+    automation_bypass_app_ids = [1]
+    codeql_import_enabled     = false
+  }
+
+  # GitHub's search leaves this fork out, repos.yml names its languages.
+  assert {
+    condition     = toset(keys(restapi_object.codeql)) == toset(["ansible-media", "tofu-aws-static-website"]) && jsondecode(restapi_object.codeql["tofu-aws-static-website"].data).languages == ["actions", "go"]
+    error_message = "Default setup must cover the searched repos plus every public repo that names its languages."
+  }
+}
+
+run "ruleset_bypass_overrides_keep_shared_and_app_actors_separate" {
+  command = plan
+
+  plan_options {
+    target = [
+      github_organization_ruleset.code_scanning,
+      github_organization_ruleset.ai_review,
+      github_organization_ruleset.markdown_lint,
+      github_organization_ruleset.conventions,
+      github_organization_ruleset.org_gitflow_base,
+      github_organization_ruleset.required_signatures,
+      github_organization_ruleset.required_signatures_protected_branches,
+      github_organization_ruleset.org_branch_write_restriction,
+      restapi_object.org_upstream_fork_protection,
+      restapi_object.org_review_gate,
+    ]
+  }
+
+  variables {
+    github_owner              = "tofu-test-fixture-bypass"
+    dryvist_org_extras        = true
+    automation_bypass_app_ids = [1]
+    codeql_import_enabled     = false
+  }
+
+  override_data {
+    target = data.github_repositories.existing
+    values = {
+      names = []
+    }
+  }
+
+  override_data {
+    target = data.github_actions_organization_variables.org
+    values = {
+      variables = [{
+        name       = "GH_ACTION_RELEASE_PLEASE_APP_ID"
+        value      = "2"
+        visibility = "all"
+        created_at = "2026-01-01T00:00:00Z"
+        updated_at = "2026-01-01T00:00:00Z"
+      }]
+    }
+  }
+
+  assert {
+    condition = (
+      alltrue([
+        for actors in [
+          github_organization_ruleset.code_scanning[0].bypass_actors,
+          github_organization_ruleset.org_gitflow_base.bypass_actors,
+          github_organization_ruleset.required_signatures.bypass_actors,
+          github_organization_ruleset.required_signatures_protected_branches.bypass_actors,
+          jsondecode(restapi_object.org_upstream_fork_protection[0].data).bypass_actors,
+        ] : [for actor in actors : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"] == [for id in local.rulesets_defaults.universal_bypass_app_ids : "Integration:${id}:pull_request"]
+      ]) &&
+      toset([for actor in github_organization_ruleset.conventions[0].bypass_actors : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"]) == toset([for actor in local.universal_bypass_actors : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"]) &&
+      toset([for actor in github_organization_ruleset.markdown_lint[0].bypass_actors : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"]) == toset([for actor in local.universal_bypass_actors : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"])
+    )
+    error_message = "A ruleset listed in no_admins must let only the shared Apps bypass, while unlisted rulesets keep all shared bypass actors."
+  }
+
+  assert {
+    condition = (
+      length(github_organization_ruleset.org_branch_write_restriction.bypass_actors) == 1 + length(local.rulesets_defaults.universal_bypass_app_ids) &&
+      github_organization_ruleset.org_branch_write_restriction.bypass_actors[0].actor_id == 1 &&
+      github_organization_ruleset.org_branch_write_restriction.bypass_actors[0].actor_type == "Integration" &&
+      github_organization_ruleset.org_branch_write_restriction.bypass_actors[0].bypass_mode == "always" &&
+      toset([for actor in local.app_bypass_actors.docs_publisher : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"]) == toset(concat(["Integration:2:pull_request", "Integration:3:pull_request"], [for id in local.rulesets_defaults.universal_bypass_app_ids : "Integration:${id}:pull_request"])) &&
+      toset([for actor in jsondecode(restapi_object.org_review_gate.data).bypass_actors : "${actor.actor_type}:${coalesce(actor.actor_id, 0)}:${actor.bypass_mode}"]) == toset(concat(["OrganizationAdmin:0:pull_request", "Integration:2:pull_request"], [for id in local.rulesets_defaults.universal_bypass_app_ids : "Integration:${id}:pull_request"]))
+    )
+    error_message = "Ruleset-specific bypasses must keep their own Apps and the shared Apps."
   }
 }

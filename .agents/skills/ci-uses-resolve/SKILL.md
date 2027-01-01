@@ -1,6 +1,6 @@
 ---
 name: ci-uses-resolve
-description: Fix a failing Uses Resolve check in the CI Gate of dryvist/tofu-github (unresolvable reusable workflow references or org pin policy findings).
+description: Fix a failing Uses Resolve check in the CI Gate of JacobPEvans/tf-github (unresolvable reusable workflow references or org pin policy findings).
 triggers:
   - Uses Resolve
   - gate / Uses Resolve

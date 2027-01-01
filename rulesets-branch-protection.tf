@@ -3,8 +3,7 @@
 #
 # Reverse-engineered from the pre-Terraform "main" org ruleset plus new
 # directives: Conventional Commits enforcement and PR
-# thread resolution. Existing owners use the shared App bypass for PRs;
-# trunk-based owners allow only the human org-admin role. The companion
+# thread resolution. Every owner uses the shared bypass for PRs. The companion
 # required_signatures_protected_branches rule enforces signatures on protected
 # refs on legacy owners; trunk-based owners require signatures on every default branch.
 # Review-count enforcement lives in org_review_gate so its actors do not
@@ -37,17 +36,18 @@ resource "restapi_object" "org_branch_protection" {
     name          = "org-branch-protection"
     target        = "branch"
     enforcement   = var.org_branch_protection_enforcement
-    bypass_actors = local.trunk_based_config.enabled ? local.trunk_based_bypass_actors : local.protected_signature_bypass_actors
+    bypass_actors = local.protected_signature_bypass_actors
     conditions = {
       ref_name = {
         include = ["~DEFAULT_BRANCH"]
         exclude = []
       }
-      # Legacy owners exclude git-flow and upstream-fork repos. A trunk-based
-      # owner has no exclusions, so this ruleset covers every repository.
+      # Git-flow and upstream-fork repos have their own rulesets. The exclusions
+      # stay in place for a trunk-based owner, where no repository is git-flow:
+      # GitHub matches no repository when both lists are empty.
       repository_property = {
         include = []
-        exclude = local.trunk_based_config.enabled ? [] : [
+        exclude = [
           {
             name            = "gitflow"
             property_values = ["true"]
@@ -96,33 +96,11 @@ resource "restapi_object" "org_branch_protection" {
         { type = "deletion" },
         { type = "non_fast_forward" },
       ],
-      # slice keeps the tuple type in both cases; a conditional against [] cannot unify these object shapes.
-      slice([
-        { type = "required_linear_history" },
-        {
-          type = "required_status_checks"
-          parameters = {
-            do_not_enforce_on_create             = true
-            strict_required_status_checks_policy = false
-            required_status_checks = [{
-              # try(): slice evaluates both items even for orgs without a merge gate; the precondition guards trunk orgs.
-              context = try(local.merge_gate_contexts["gate"].context, null)
-              integration_id = try(one(
-                github_organization_ruleset.org_merge_gate["gate"].rules[0].required_status_checks[0].required_check
-              ).integration_id, null)
-            }]
-          }
-        },
-      ], 0, local.trunk_based_config.enabled ? 2 : 0),
+      # The merge gate rulesets hold the required checks, because their context
+      # differs between repositories.
+      local.trunk_based_config.enabled ? [{ type = "required_linear_history" }] : [],
     )
   })
-
-  lifecycle {
-    precondition {
-      condition     = !local.trunk_based_config.enabled || try(local.merge_gate_contexts["gate"].context, null) == "gate / Merge Gate"
-      error_message = "trunk-based protection requires the configured gate context to be gate / Merge Gate."
-    }
-  }
 
   depends_on = [github_organization_custom_properties.gitflow]
 }
@@ -163,14 +141,14 @@ resource "github_organization_ruleset" "required_signatures" {
   }
 
   dynamic "bypass_actors" {
-    for_each = concat(
+    for_each = try(local.ruleset_bypass_actors["required_signatures"], null) == null ? concat(
       [for actor_id in local.required_signatures_bypass_app_ids : {
         actor_id    = actor_id
         actor_type  = "Integration"
         bypass_mode = "always"
       }],
       local.protected_signature_bypass_actors,
-    )
+    ) : local.ruleset_bypass_actors["required_signatures"]
     content {
       actor_id    = bypass_actors.value.actor_id
       actor_type  = bypass_actors.value.actor_type
@@ -207,7 +185,10 @@ resource "github_organization_ruleset" "required_signatures_protected_branches" 
   }
 
   dynamic "bypass_actors" {
-    for_each = local.protected_signature_bypass_actors
+    for_each = [
+      for actor in try(local.ruleset_bypass_actors["required_signatures_protected_branches"], local.universal_bypass_actors) : actor
+      if !contains(local.required_signatures_bypass_app_ids, coalesce(actor.actor_id, 0))
+    ]
     content {
       actor_id    = bypass_actors.value.actor_id
       actor_type  = bypass_actors.value.actor_type
@@ -321,10 +302,7 @@ resource "restapi_object" "org_review_gate" {
         allowed_merge_methods             = local.branch_protection_defaults.allowed_merge_methods
       })
     }]
-    bypass_actors = concat(
-      [for actor_id in toset(local.release_app_ids) : { actor_id = actor_id, actor_type = "Integration", bypass_mode = "pull_request" }],
-      [for actor in local.universal_bypass_actors : actor if !contains(toset(local.release_app_ids), coalesce(actor.actor_id, 0))],
-    )
+    bypass_actors = local.app_bypass_actors.review_gate
   })
 
   depends_on = [github_organization_custom_properties.gitflow]

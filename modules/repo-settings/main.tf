@@ -52,11 +52,11 @@ resource "github_repository" "this" {
 
   visibility = var.visibility
   archived   = var.archived
-  # A created repo gets a default branch so PRs can target it.
-  auto_init = true
+  # By default a created repo gets a default branch so PRs can target it.
+  auto_init = var.auto_init
 
   has_issues      = true
-  has_wiki        = false
+  has_wiki        = var.github_defaults && !var.archived
   has_projects    = true
   has_discussions = false
 
@@ -71,10 +71,10 @@ resource "github_repository" "this" {
   # Default merge messages take the PR title as the subject, so a merge from
   # the merge box or auto-merge satisfies the org Conventional Commits rule.
   # Left unset on archived repos, which reject any settings change.
-  squash_merge_commit_title   = var.archived ? null : "PR_TITLE"
+  squash_merge_commit_title   = var.archived ? null : var.github_defaults ? "COMMIT_OR_PR_TITLE" : "PR_TITLE"
   squash_merge_commit_message = var.archived ? null : "COMMIT_MESSAGES"
-  merge_commit_title          = var.archived ? null : "PR_TITLE"
-  merge_commit_message        = var.archived ? null : "PR_BODY"
+  merge_commit_title          = var.archived ? null : var.github_defaults ? "MERGE_MESSAGE" : "PR_TITLE"
+  merge_commit_message        = var.archived ? null : var.github_defaults ? "PR_TITLE" : "PR_BODY"
 
   # web_commit_signoff_required is deliberately NOT set. The org enforces
   # web-commit signoff, and GitHub rejects the field on a repo PATCH under
@@ -106,9 +106,11 @@ resource "github_repository" "this" {
     }
   }
 
-  # Prevent TF from recreating or renaming existing repos on first apply.
+  # Prevent TF from recreating or renaming existing repos on first apply. A repo
+  # that leaves the configuration leaves the state and stays as it is on GitHub.
   lifecycle {
     prevent_destroy = true
+    destroy         = false
     ignore_changes = [
       # Auto-init only matters at creation; ignore so imports don't churn.
       auto_init,
@@ -133,6 +135,10 @@ resource "github_repository_vulnerability_alerts" "this" {
   count      = var.archived ? 0 : 1
   repository = github_repository.this.name
   enabled    = true
+
+  lifecycle {
+    destroy = false
+  }
 }
 
 moved {
@@ -141,13 +147,18 @@ moved {
 }
 
 # Dependabot automatic security update PRs are off: Renovate opens security
-# PRs from the alerts above on the org update schedule. Unmanageable on
+# PRs from the alerts above on the org update schedule. `github_defaults` turns
+# them on for a repository that Renovate does not cover. Unmanageable on
 # archived repos (see above).
 resource "github_repository_dependabot_security_updates" "this" {
   count      = var.archived ? 0 : 1
   repository = github_repository.this.name
-  enabled    = false
+  enabled    = var.github_defaults
   depends_on = [github_repository_vulnerability_alerts.this]
+
+  lifecycle {
+    destroy = false
+  }
 }
 
 moved {
@@ -166,4 +177,19 @@ resource "github_actions_repository_access_level" "this" {
 
   repository   = github_repository.this.name
   access_level = var.actions_access_level
+}
+
+# GitHub Pages, published by the repository's own Actions workflow. Unset
+# (var.pages_build_type = null) leaves the live setting unmanaged. An archived
+# repository rejects settings changes, so it gets no Pages resource. A repository
+# that drops the key keeps its site.
+resource "github_repository_pages" "this" {
+  count = var.pages_build_type == null || var.archived ? 0 : 1
+
+  repository = github_repository.this.name
+  build_type = var.pages_build_type
+
+  lifecycle {
+    destroy = false
+  }
 }

@@ -29,7 +29,7 @@ resource "github_organization_ruleset" "org_topic_branches" {
   }
 
   dynamic "bypass_actors" {
-    for_each = local.universal_bypass_actors
+    for_each = try(local.ruleset_bypass_actors["org_topic_branches"], local.universal_bypass_actors)
     content {
       actor_id    = bypass_actors.value.actor_id
       actor_type  = bypass_actors.value.actor_type
@@ -60,7 +60,7 @@ resource "github_organization_ruleset" "org_green_branch" {
   }
 
   dynamic "bypass_actors" {
-    for_each = local.universal_bypass_actors
+    for_each = try(local.ruleset_bypass_actors["org_green_branch"], local.universal_bypass_actors)
     content {
       actor_id    = bypass_actors.value.actor_id
       actor_type  = bypass_actors.value.actor_type

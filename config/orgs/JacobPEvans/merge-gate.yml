@@ -23,5 +23,9 @@ merge_gate:
         - prometheus-sql-exporter-collectors
         - splunk-homelab-alerts
         - splunk-homelab-dashboards
+        - tf-github
         - tofu-aws-bedrock
-        - tofu-github
+    unit-tests:
+      context: unit-tests
+      repos:
+        - .github-ai

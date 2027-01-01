@@ -1,0 +1,11 @@
+# Rulesets that organization administrators can't bypass. The Apps in universal_bypass_app_ids can.
+no_admins:
+  - code_scanning
+  - org_branch_write_restriction
+  - org_gitflow_base
+  - org_green_branch
+  - org_topic_branches
+  - required_signatures
+  - required_signatures_protected_branches
+  - org_upstream_fork_protection
+  - docs_publisher

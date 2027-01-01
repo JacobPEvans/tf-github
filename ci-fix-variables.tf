@@ -37,3 +37,14 @@ resource "github_actions_variable" "ci_fix" {
   variable_name = each.value.name
   value         = each.value.value
 }
+
+# The variables of a renamed repository keep their live objects.
+moved {
+  from = github_actions_variable.ci_fix["tofu-github/CI_FIX_REPO_CONTEXT"]
+  to   = github_actions_variable.ci_fix["tf-github/CI_FIX_REPO_CONTEXT"]
+}
+
+moved {
+  from = github_actions_variable.ci_fix["tofu-github/CI_FIX_CI_STRUCTURE"]
+  to   = github_actions_variable.ci_fix["tf-github/CI_FIX_CI_STRUCTURE"]
+}

@@ -1,14 +1,14 @@
 # Shared org-wide policy defaults. Read with yamldecode(file(...)) and expose
 # as locals so organization resources use values from config/.
 
-# Apps that may bypass every ruleset by pull request.
+# Apps that may bypass every ruleset by pull request. The merge restriction never stops them.
 universal_bypass_app_ids: [5274352]
+
+# Apps that the merge restriction never stops. Every other ruleset still counts for them.
+merge_exempt_app_ids: [2956476]
 
 # Apps that may push unsigned commits to non-protected branches.
 signature_bypass_app_ids: [2956476]
-
-# GitHub's ruleset actor identifier for the organization administrator role.
-organization_admin_actor_id: 1
 
 # Consumed by github_organization_ruleset.org_push_protection. Native GitHub
 # push rules — enforced at the git layer without any workflow involvement.

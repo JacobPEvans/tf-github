@@ -1,0 +1,21 @@
+---
+# Group of each repository. A repository named ansible-<group> or tf-<group> needs no entry.
+agents:
+  - jpe-ai-voice
+cicd:
+  - .github-ai
+  - azure-pipelines-splunk-apps
+  - docs
+  - JacobPEvans.github.io
+  - python-template
+  - repo-graph
+  - tf-github
+llm:
+  - tofu-aws-bedrock
+observability:
+  - glance-homelab-pages
+  - prometheus-sql-exporter-collectors
+  - splunk-homelab-alerts
+  - splunk-homelab-dashboards
+  - splunk-homelab-indexes
+  - splunk-homelab-wall

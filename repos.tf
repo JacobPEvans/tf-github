@@ -17,6 +17,8 @@ locals {
   # Previous names of renamed repos (`renamed_from` in the selected per-org
   # repos.yml), kept out of the enumeration so the old live name never gets its
   # own instance.
+  # A git-flow repo is renamed on GitHub first and applied right after: the
+  # imports of its develop and default branch look up the live name.
   renamed_from = toset([
     for cfg in values(local.repos) : cfg.renamed_from
     if try(cfg.renamed_from, null) != null
@@ -38,12 +40,6 @@ locals {
       visibility  = "private"
       description = "Members-only org profile and index"
       topics      = []
-      gitflow     = false
-    }
-    ".agents" = {
-      visibility  = "public"
-      description = "Organization-wide agent skills"
-      topics      = ["agent-skills", "ai-agents"]
       gitflow     = false
     }
     }, {
@@ -71,6 +67,34 @@ locals {
     for name, cfg in local.managed_repos : name => cfg
     if contains(data.github_repositories.existing.names, name)
   }
+
+  # The live name each existing managed repo is imported by. A renamed repo keeps
+  # its previous name until the apply that renames it.
+  import_ids = merge(
+    { for name in keys(local.adopted_repos) : name => name },
+    {
+      for name, cfg in local.managed_repos : name => cfg.renamed_from
+      if !contains(keys(local.adopted_repos), name) &&
+      contains(data.github_repositories.existing.names, try(cfg.renamed_from, ""))
+    },
+  )
+}
+
+# Adds the topics of each repository's group. A public repository names its group in groups.yml, a private one in the
+# `group` key of its private override.
+module "repo_groups" {
+  source = "./modules/repo-groups"
+  repositories = {
+    for name, repo in local.managed_repos : name => {
+      topics = repo.topics
+      group  = try(local.repo_groups[name], repo.group, null)
+      # An organization with a groups.yml names a group for every public repository.
+      needed = (
+        local.repo_groups_config != null && repo.visibility == "public" && !try(repo.archived, false) &&
+        !contains(var.unmanaged_repositories, name)
+      )
+    }
+  }
 }
 
 module "repo_settings" {
@@ -79,7 +103,7 @@ module "repo_settings" {
 
   name        = each.key
   description = each.value.description
-  topics      = each.value.topics
+  topics      = module.repo_groups.topics[each.key]
   # A repos.yml entry may set homepage_url; otherwise the live value is kept, so enrolment never blanks it.
   homepage_url    = try(each.value.homepage_url, data.github_repository.enumerated[each.key].homepage_url, null)
   visibility      = each.value.visibility
@@ -89,6 +113,8 @@ module "repo_settings" {
   archived = try(each.value.archived, false)
   # Optional, like archived.
   allow_update_branch = try(each.value.allow_update_branch, false)
+  # Optional, like archived.
+  github_defaults = try(each.value.github_defaults, false)
   # Org-wide, from the top-level `allow_rebase_merge` key of the org's repos.yml; off when absent.
   allow_rebase_merge = try(local.repos_config.allow_rebase_merge, false)
   # Optional — absent fork_of passes null so existing repos retain today's
@@ -96,10 +122,14 @@ module "repo_settings" {
   fork_of = try(each.value.fork_of, null)
   # Optional, like fork_of.
   actions_access_level = try(each.value.actions_access_level, null)
+  # Optional — absent auto_init uses the module default (`true`).
+  auto_init = try(each.value.auto_init, true)
   # Optional — absent is_template uses the module default (`false`).
   is_template = try(each.value.is_template, false)
   # Optional — absent template leaves the creation source unset.
   template = try(each.value.template, null)
+  # Optional — absent pages_build_type leaves GitHub Pages unmanaged.
+  pages_build_type = try(each.value.pages_build_type, null)
 }
 
 moved {
@@ -119,15 +149,16 @@ moved {
 # These blocks are idempotent: an import whose target is already in state is a
 # no-op, so they stay and adopt each repo the org gains between applies.
 import {
-  for_each = { for name, cfg in local.adopted_repos : name => cfg if var.codeql_import_enabled }
+  for_each = var.codeql_import_enabled ? local.import_ids : {}
   to       = module.repo_settings[each.key].github_repository.this
-  id       = each.key
+  id       = each.value
 }
 
 # The two Dependabot sub-resources are count-gated to 0 on archived repos (they
 # can't be managed there), so their import targets are the [0] instance and the
 # archived repos are filtered out — importing to a count=0 instance would be an
-# invalid target.
+# invalid target. A repo this apply renames gets them created instead: both are
+# upserts, and the provider replaces them when the repo name changes.
 import {
   for_each = { for name, cfg in local.adopted_repos : name => cfg if var.codeql_import_enabled && !try(cfg.archived, false) }
   to       = module.repo_settings[each.key].github_repository_vulnerability_alerts.this[0]

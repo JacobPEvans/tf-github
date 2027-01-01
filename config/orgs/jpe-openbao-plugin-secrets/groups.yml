@@ -1,0 +1,7 @@
+---
+# Group of each repository. A repository named ansible-<group> or tf-<group> needs no entry.
+security:
+  - openbao-plugin-secrets-backblaze
+  - openbao-plugin-secrets-openrouter
+  - openbao-plugin-secrets-proxmox
+  - openbao-plugin-template

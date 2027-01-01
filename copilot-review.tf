@@ -1,17 +1,10 @@
-# Copilot code review -- narrowly targeted pilot, bound to explicit
-# (branch, repo-list) pairs from the selected per-org copilot-review.yml, NOT
-# a property match against every gitflow repo. The org has already exhausted
-# its Copilot review capacity once from unrelated usage, and each review bills
-# AI credits directly with no pooled seat allowance -- growing this pilot
-# is a one-line YAML edit, never a broader property match.
-# review_on_push = false caps spend at ~1 review per PR regardless of push
-# count.
+# Disabled: each Copilot review bills AI credits.
 resource "github_organization_ruleset" "org_copilot_review" {
-  for_each = var.dryvist_org_extras ? local.copilot_review_targets : {}
+  for_each = var.dryvist_org_extras ? toset(["develop"]) : toset([])
 
   name        = "org-copilot-review-${each.key}"
   target      = "branch"
-  enforcement = var.org_copilot_review_enforcement
+  enforcement = "disabled"
 
   conditions {
     ref_name {
@@ -19,7 +12,7 @@ resource "github_organization_ruleset" "org_copilot_review" {
       exclude = []
     }
     repository_name {
-      include = each.value
+      include = ["ansible-proxmox-apps"]
       exclude = []
     }
   }
@@ -28,15 +21,6 @@ resource "github_organization_ruleset" "org_copilot_review" {
     copilot_code_review {
       review_on_push             = false
       review_draft_pull_requests = false
-    }
-  }
-
-  dynamic "bypass_actors" {
-    for_each = local.universal_bypass_actors
-    content {
-      actor_id    = bypass_actors.value.actor_id
-      actor_type  = bypass_actors.value.actor_type
-      bypass_mode = bypass_actors.value.bypass_mode
     }
   }
 }

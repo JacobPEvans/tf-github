@@ -15,6 +15,8 @@ owners:
   - jpe-nix
   - jpe-private
   - jpe-ansible
-  - jpe-cribl
   - jpe-splunk
   - jpe-openbao-plugin-secrets
+  - jpe-opentofu
+  - jpe-ai-agents
+  - jpe-siem-observability
