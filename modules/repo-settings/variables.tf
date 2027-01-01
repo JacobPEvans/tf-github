@@ -92,7 +92,7 @@ variable "archived" {
     doesn't show drift once the repo is archived out-of-band, but most other
     settings on an already-archived repo are read-only via the GitHub API;
     don't add new managed attributes to an archived entry expecting them to
-    apply.
+    apply. The topics stay as they are on GitHub.
   EOT
   type        = bool
   default     = false
