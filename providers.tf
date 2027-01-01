@@ -24,6 +24,9 @@ ephemeral "vault_generic_endpoint" "github_token" {
 provider "github" {
   owner = var.github_owner
   token = ephemeral.vault_generic_endpoint.github_token.write_data["token"]
+
+  # A plan reads hundreds of objects. By default the provider reads them one by one.
+  parallel_requests = true
 }
 
 provider "restapi" {
