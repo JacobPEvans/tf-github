@@ -22,15 +22,6 @@ repos:
       - openbao
       - github
     visibility: public
-  openbao-plugin-secrets-litellm:
-    visibility: public
-    gitflow: false
-    description: "An OpenBao plugin that issues short-lived LiteLLM virtual keys."
-    topics:
-      - openbao
-      - openbao-plugin
-      - litellm
-      - secrets-management
   openbao-plugin-secrets-openrouter:
     visibility: public
     gitflow: false
