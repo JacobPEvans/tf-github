@@ -33,11 +33,11 @@ repos:
       - openrouter
       - secrets-management
       - vault-plugin
-  openbao-plugin-secrets-template:
+  openbao-plugin-template:
     visibility: public
     gitflow: false
     is_template: true
-    description: "Template for new OpenBao secrets plugins."
+    description: "Template for new OpenBao secrets and auth plugins."
     topics:
       - openbao
       - openbao-plugin
