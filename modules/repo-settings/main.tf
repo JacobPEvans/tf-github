@@ -28,7 +28,7 @@ resource "github_repository" "this" {
   # org rulesets that cover these repos — so this is a false negative for it.
   name         = var.name
   description  = var.description
-  topics       = var.topics
+  topics       = var.archived ? null : var.topics # GitHub refuses new topics on an archived repo
   homepage_url = var.homepage_url
   is_template  = var.is_template
 

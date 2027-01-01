@@ -62,3 +62,25 @@ run "github_defaults_keeps_titles_wiki_and_security_updates" {
     error_message = "github_defaults must keep GitHub's own wiki, merge titles and Dependabot security updates."
   }
 }
+
+run "an_archived_repository_keeps_its_live_topics" {
+  command = apply
+
+  variables {
+    name        = "archived-repo"
+    description = "Archived repository"
+    visibility  = "private"
+    topics      = ["group-cicd"]
+    archived    = true
+  }
+
+  override_resource {
+    target = github_repository.this
+    values = { topics = ["live"] }
+  }
+
+  assert {
+    condition     = github_repository.this.topics == toset(["live"])
+    error_message = "An archived repository must not get topics from the configuration."
+  }
+}
