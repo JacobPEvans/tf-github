@@ -149,6 +149,7 @@ repos:
       - mintlify
       - nix
       - technical-writing
+    homepage_url: https://jacobpevans.com
   .github-ai:
     visibility: public
     gitflow: false
