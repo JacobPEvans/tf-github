@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Releases are automated via release-please from Conventional Commits.
 
+## [1.160.0](https://github.com/JacobPEvans/tf-github/compare/v1.159.0...v1.160.0) (2027-01-02)
+
+
+### Features
+
+* **repos:** publish the kometa and tautulli collection repositories ([#954](https://github.com/JacobPEvans/tf-github/issues/954)) ([73d3bc4](https://github.com/JacobPEvans/tf-github/commit/73d3bc4679541b852658f101d0dd4faca10dd711))
+
 ## [1.159.0](https://github.com/JacobPEvans/tf-github/compare/v1.158.0...v1.159.0) (2027-01-02)
 
 
