@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Releases are automated via release-please from Conventional Commits.
 
+## [1.159.0](https://github.com/JacobPEvans/tf-github/compare/v1.158.0...v1.159.0) (2027-01-02)
+
+
+### Features
+
+* **environments:** add the lock-settle wait to every gate repository ([#949](https://github.com/JacobPEvans/tf-github/issues/949)) ([97125d0](https://github.com/JacobPEvans/tf-github/commit/97125d02cb6be58e03f0cd7d8b2942ea1d3e581d))
+* **rulesets:** require the Merge Gate on llm-prompt-evals ([#951](https://github.com/JacobPEvans/tf-github/issues/951)) ([ee73f86](https://github.com/JacobPEvans/tf-github/commit/ee73f861788bf9752c2e058167c0f8f839437c56))
+
+
+### Bug Fixes
+
+* **repos:** leave the topics of an archived repository alone ([#948](https://github.com/JacobPEvans/tf-github/issues/948)) ([7f6c6da](https://github.com/JacobPEvans/tf-github/commit/7f6c6da74c16db5c342413c4ed815b6d1d8f140a))
+
 ## [1.158.0](https://github.com/JacobPEvans/tf-github/compare/v1.157.0...v1.158.0) (2027-01-01)
 
 

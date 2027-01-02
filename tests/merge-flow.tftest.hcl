@@ -299,6 +299,14 @@ run "adds_revert_delay_environment_to_every_gate_repository" {
     )
     error_message = "Every gate repository must get the revert-delay environment with a fifteen-minute wait."
   }
+
+  assert {
+    condition = { for name, env in github_repository_environment.lock_settle : name => "${env.environment} ${env.wait_timer}" } == {
+      with-gate  = "lock-settle 4320"
+      also-gated = "lock-settle 4320"
+    }
+    error_message = "Every gate repository must get the lock-settle environment with a wait of three days."
+  }
 }
 
 run "adds_no_revert_delay_environment_without_a_gate_caller" {

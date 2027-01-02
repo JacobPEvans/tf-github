@@ -283,3 +283,14 @@ variable "release_settle_wait_minutes" {
     error_message = "release_settle_wait_minutes must be a whole number from 1 to 43200 (GitHub's wait timer range)."
   }
 }
+
+variable "lock_settle_wait_minutes" {
+  description = "Minutes a lock file update's gate waits (the lock-settle environment's wait timer)."
+  type        = number
+  default     = 4320
+
+  validation {
+    condition     = var.lock_settle_wait_minutes >= 1 && var.lock_settle_wait_minutes <= 43200 && floor(var.lock_settle_wait_minutes) == var.lock_settle_wait_minutes
+    error_message = "lock_settle_wait_minutes must be a whole number from 1 to 43200."
+  }
+}

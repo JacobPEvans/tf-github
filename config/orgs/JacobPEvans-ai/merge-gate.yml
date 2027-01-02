@@ -22,6 +22,7 @@ merge_gate:
         - .github
         - ai-assistant-instructions
         - claude-code-plugins
+        - llm-prompt-evals
         - merge-flow-fixture
         - merge-flow-fixture-consumer
         - mlx-benchmarks
