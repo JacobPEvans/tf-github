@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 Releases are automated via release-please from Conventional Commits.
 
+## [1.160.1](https://github.com/JacobPEvans/tf-github/compare/v1.160.0...v1.160.1) (2027-01-02)
+
+
+### Bug Fixes
+
+* **jacobpevans:** link the docs repository to jacobpevans.com ([#957](https://github.com/JacobPEvans/tf-github/issues/957)) ([720b219](https://github.com/JacobPEvans/tf-github/commit/720b219fbe3d31eff2fd40ddd0270175798838c3))
+
 ## [1.160.0](https://github.com/JacobPEvans/tf-github/compare/v1.159.0...v1.160.0) (2027-01-02)
 
 
